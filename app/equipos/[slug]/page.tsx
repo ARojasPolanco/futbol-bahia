@@ -136,7 +136,7 @@ export default async function TeamPublicPage({
           <>
             <div className="section-head">
               <div>
-                <p className="eyebrow">Palmarés</p>
+                <p className="eyebrow">Podios</p>
                 <h2>Copas ganadas</h2>
               </div>
             </div>

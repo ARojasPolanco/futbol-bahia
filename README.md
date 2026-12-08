@@ -2,7 +2,7 @@
 
 **Plan de producto v0.3 — borrador para validación**  
 **Fecha:** 6-7 de diciembre de 2026  
-**Estado:** E0 completo. E1 implementado. E2.1 implementado. E3.2 implementado. E4.1 y E4.2 implementados con divisiones F5/F7/F9/F11, cierre de temporada y palmarés por formato; quedan disputas, goleadores y correcciones.  
+**Estado:** E0 completo. E1 implementado. E2.1 implementado. E3.2 implementado. E4.1 y E4.2 implementados con divisiones F5/F7/F9/F11, cierre de temporada y podios por formato; quedan disputas, goleadores y correcciones.  
 **Decisiones iniciales:** D01-D06 y D21-D23 cerradas, y reglas de puntos definidas.  
 **Stack:** Next.js + Postgres; Render free (Docker) para producción, Vercel para previews, Neon y Cloudinary.
 
@@ -18,7 +18,7 @@ Fútbol Bahía es la liga amateur de fútbol de Bahía Blanca: equipos, jugadore
 4. Se juega y un capitán carga el resultado.
 5. El rival confirma o disputa.
 6. El resultado validado suma puntos a la tabla de la temporada.
-7. La temporada cierra a los 6 meses, deja palmarés y se reinicia.
+7. La temporada cierra a los 6 meses, deja los podios y se reinicia.
 8. Cada 3 meses se abre una ventana de traspasos.
 
 Si ese loop no es confiable, nada de lo demás importa. Por eso el plan prioriza **resultados verificables, canchas con datos confiables y reglas de elegibilidad** antes que funciones sociales o de crecimiento.
@@ -31,7 +31,7 @@ Si ese loop no es confiable, nada de lo demás importa. Por eso el plan prioriza
 - Walkover: 3-0 y 3 puntos, sin goles individuales.
 - Retiro: se mantienen los partidos jugados; los pendientes se dan por perdidos 3-0.
 - Desempate: puntos, diferencia de gol, goles a favor, resultado entre sí, fair play y final opcional para el 1.º.
-- Insignia de líder en vivo y palmarés al cierre: mínimo 5 partidos oficiales validados.
+- Insignia de líder en vivo y podios al cierre: mínimo 5 partidos oficiales validados.
 
 ## Perfil de jugador
 

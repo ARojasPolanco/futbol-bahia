@@ -283,7 +283,7 @@ Que un equipo consiga rival con cancha, fecha, hora, precio y condiciones.
 
 ## 7. Etapa 4 — Resultados, puntos y tabla (2 semanas)
 
-**Estado:** E4.1 y E4.2 implementados: temporada activa, carga de resultado, confirmación, auto-confirmación a las 48 h, libro de puntos, tabla, divisiones F5/F7/F9/F11, copas de oro/plata/bronce, cierre de temporada con palmarés por formato, posiciones por formato en el perfil del equipo y estado oficial/amistoso. Pendiente: disputas con soporte, goleadores, correcciones versionadas y final de desempate.
+**Estado:** E4.1 y E4.2 implementados: temporada activa, carga de resultado, confirmación, auto-confirmación a las 48 h, libro de puntos, tabla, divisiones F5/F7/F9/F11, copas de oro/plata/bronce, cierre de temporada con podios por formato, posiciones por formato en el perfil del equipo y estado oficial/amistoso. Pendiente: disputas con soporte, goleadores, correcciones versionadas y final de desempate.
 
 ### Objetivo
 
@@ -309,7 +309,7 @@ Que la tabla sea confiable y que los puntos se calculen solos.
 - Perfil estadístico del jugador: PJ, goles, promedio, temporadas e historial.
 - Puntos fuertes visibles en el perfil.
 - Historial de partidos.
-- Cierre de temporada y palmarés.
+- Cierre de temporada y podios.
 - Final de desempate opcional para el 1.º.
 - Corrección administrativa auditada.
 
@@ -346,7 +346,7 @@ Que la tabla sea confiable y que los puntos se calculen solos.
 - Las estadísticas del jugador se derivan de partidos validados y goles; no se editan a mano.
 - Una corrección o anulación de partido recalcula PJ, goles y promedio.
 - Los goles de guests no cuentan para la tabla individual.
-- Insignias y palmarés desde 5 partidos.
+- Insignias y podios desde 5 partidos.
 - La final de desempate no suma puntos de temporada.
 
 ### Aceptación
@@ -357,7 +357,7 @@ Que la tabla sea confiable y que los puntos se calculen solos.
 - Los puntos no se pueden editar a mano.
 - La tabla y los goleadores son correctos después de una corrección.
 - El perfil del jugador muestra PJ, goles y promedio correctos después de una corrección.
-- El cierre deja palmarés y nueva temporada.
+- El cierre deja podios y nueva temporada.
 
 ### No incluye
 

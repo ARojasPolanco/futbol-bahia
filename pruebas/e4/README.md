@@ -1,7 +1,7 @@
-# E4 — Resultados, puntos, tabla y palmarés
+# E4 — Resultados, puntos, tabla y podios
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato, copas de podio, cierre de temporada y palmarés por formato.
+**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato, copas de podio, cierre de temporada y podios por formato.
 
 ## Tests de componente y unidad
 
@@ -112,17 +112,17 @@ La tabla mostró:
 - Copa de plata con el número 2.
 - Copa de bronce con el número 3.
 
-### Cierre de temporada y palmarés
+### Cierre de temporada y podios
 
 1. Se ingresó como `perfil_prueba` (admin).
 2. Se abrió `/admin/temporada`.
 3. Se presionó **Cerrar temporada**.
 4. El cierre calculó el podio de cada formato y guardó las copas en `season_awards`.
-5. Se abrió `/palmares` y se vieron los podios de F5 y F7 de la temporada cerrada.
+5. Se abrió `/podios` y se vieron los podios de F5 y F7 de la temporada cerrada.
 
 Solo entran equipos con al menos 5 partidos oficiales validados. F9 y F11 no generaron podio porque no tenían resultados.
 
-Para dejar la demo con una temporada activa y un palmarés visible, el cierre se ejecutó sobre la temporada real y después se generó **Temporada Bahía 2025** como temporada cerrada de ejemplo con los mismos podios. Es data de prueba, documentada acá.
+Para dejar la demo con una temporada activa y los podios visibles, el cierre se ejecutó sobre la temporada real y después se generó **Temporada Bahía 2025** como temporada cerrada de ejemplo con los mismos podios. Es data de prueba, documentada acá.
 
 ### Posiciones por formato en el equipo
 
@@ -168,9 +168,9 @@ Para dejar la demo con una temporada activa y un palmarés visible, el cierre se
 
 ![Tabla F9](09-tabla-f9.jpeg)
 
-### 10. Palmarés por formato
+### 10. Podios por formato
 
-![Palmarés](10-palmares.jpeg)
+![Podios](10-podios.jpeg)
 
 ### 11. Posiciones y copas del equipo
 

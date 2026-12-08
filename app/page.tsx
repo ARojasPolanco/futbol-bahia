@@ -24,7 +24,7 @@ export default async function Home() {
         <span className="brand">Fútbol Bahía</span>
         <nav className="topbar-nav">
           <Link href="/tabla">Tabla</Link>
-          <Link href="/palmares">Palmarés</Link>
+          <Link href="/podios">Podios</Link>
           <Link href="/partidos">Partidos</Link>
           <Link href="/equipo">Mi equipo</Link>
           <Link href="/buscar">Buscar</Link>

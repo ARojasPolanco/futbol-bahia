@@ -88,6 +88,6 @@ export async function closeActiveSeason(formData: FormData) {
 
   revalidatePath("/admin/temporada");
   revalidatePath("/tabla");
-  revalidatePath("/palmares");
+  revalidatePath("/podios");
   redirect("/admin/temporada");
 }

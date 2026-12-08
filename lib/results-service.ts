@@ -186,7 +186,7 @@ export async function closeSeasonWithAwards(seasonId: string) {
   return rows.length;
 }
 
-export async function getSeasonPalmares() {
+export async function getSeasonPodiums() {
   const rows = await db
     .select({
       award: seasonAwards,

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { auth } from "@/auth";
 import { FormatPodium } from "@/components/format-podium";
-import { getSeasonPalmares } from "@/lib/results-service";
+import { getSeasonPodiums } from "@/lib/results-service";
 
 export const dynamic = "force-dynamic";
 
-export default async function PalmaresPage() {
+export default async function PodiumsPage() {
   await auth();
-  const palmares = await getSeasonPalmares();
+  const podiums = await getSeasonPodiums();
 
   return (
     <main className="shell">
@@ -21,25 +21,25 @@ export default async function PalmaresPage() {
         </nav>
       </header>
 
-      <p className="eyebrow">Palmarés</p>
+      <p className="eyebrow">Podios</p>
       <h1 className="title">Podios por formato.</h1>
       <p className="lead">
         Cada temporada cerrada deja un podio independiente por formato. Solo
         entran equipos con al menos 5 partidos oficiales validados.
       </p>
 
-      {palmares.length === 0 ? (
+      {podiums.length === 0 ? (
         <section className="panel">
           <p className="muted">
-            Todavía no hay temporadas cerradas con palmarés.
+            Todavía no hay temporadas cerradas con podios.
           </p>
           <Link className="button secondary" href="/tabla">
             Ver tabla activa
           </Link>
         </section>
       ) : (
-        palmares.map((season) => (
-          <section key={season.seasonId} className="panel palmares-season">
+        podiums.map((season) => (
+          <section key={season.seasonId} className="panel podiums-season">
             <div className="section-head">
               <div>
                 <p className="eyebrow">Temporada cerrada</p>
