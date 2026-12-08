@@ -119,8 +119,7 @@ export function TeamForm({ action, defaults, submitLabel }: TeamFormProps) {
         ) : null}
         {!defaults.cloudinaryConfigured ? (
           <p className="notice">
-            Cloudinary no está configurado en este entorno. Podés crear el
-            equipo sin logo.
+            El logo se va a guardar en el servidor local.
           </p>
         ) : null}
       </div>

@@ -183,8 +183,7 @@ export function ProfileForm({ action, defaults }: ProfileFormProps) {
         ) : null}
         {!defaults.cloudinaryConfigured ? (
           <p className="notice">
-            Cloudinary no está configurado en este entorno. Podés guardar el
-            perfil sin foto.
+            La foto se va a guardar en el servidor local.
           </p>
         ) : null}
       </div>

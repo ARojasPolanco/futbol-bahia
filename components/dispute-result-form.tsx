@@ -56,7 +56,7 @@ export function DisputeResultForm({
         <p className="hint">
           {evidenceEnabled
             ? "Una captura o foto. Máximo 4 MB."
-            : "La carga de imágenes no está configurada en este entorno."}
+            : "La evidencia se va a guardar en el servidor local."}
         </p>
       </div>
 

@@ -57,9 +57,9 @@ export default async function CuentaPage() {
       <section className="panel profile-panel">
         <div className="profile-head">
           {avatarUrl ? (
-            <img className="avatar" src={avatarUrl} alt="" width={64} height={64} />
+            <img className="avatar avatar-profile" src={avatarUrl} alt="" />
           ) : (
-            <div className="avatar avatar-fallback" aria-hidden="true">
+            <div className="avatar avatar-profile avatar-fallback" aria-hidden="true">
               {user.name?.slice(0, 1).toUpperCase() ?? "J"}
             </div>
           )}

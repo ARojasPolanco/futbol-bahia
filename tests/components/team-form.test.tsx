@@ -24,7 +24,7 @@ describe("TeamForm", () => {
     expect(screen.getByLabelText("Formato")).toHaveValue("F7");
     expect(screen.getByLabelText("Zona")).toHaveValue("Bahía Blanca centro");
     expect(
-      screen.getByText(/Cloudinary no está configurado/i),
+      screen.getByText(/servidor local/i),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Guardar cambios" }),

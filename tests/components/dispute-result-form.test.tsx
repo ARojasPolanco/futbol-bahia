@@ -18,9 +18,7 @@ describe("DisputeResultForm", () => {
       "file",
     );
     expect(
-      screen.getByText(
-        "La carga de imágenes no está configurada en este entorno.",
-      ),
+      screen.getByText("La evidencia se va a guardar en el servidor local."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Disputar resultado" }),

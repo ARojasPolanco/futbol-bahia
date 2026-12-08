@@ -26,7 +26,7 @@ describe("ProfileForm", () => {
     expect(screen.getByLabelText("Nivel")).toHaveValue("intermedio");
     expect(screen.getByLabelText("mediocampista")).toBeChecked();
     expect(
-      screen.getByText(/Cloudinary no está configurado/i),
+      screen.getByText(/servidor local/i),
     ).toBeInTheDocument();
   });
 });

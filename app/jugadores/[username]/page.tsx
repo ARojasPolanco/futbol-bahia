@@ -36,9 +36,9 @@ export default async function PlayerPage({ params }: PlayerPageProps) {
       <section className="panel profile-panel">
         <div className="profile-head">
           {avatarUrl ? (
-            <img className="avatar" src={avatarUrl} alt="" width={72} height={72} />
+            <img className="avatar avatar-profile" src={avatarUrl} alt="" />
           ) : (
-            <div className="avatar avatar-fallback" aria-hidden="true">
+            <div className="avatar avatar-profile avatar-fallback" aria-hidden="true">
               {user.name?.slice(0, 1).toUpperCase() ?? "J"}
             </div>
           )}
@@ -49,6 +49,15 @@ export default async function PlayerPage({ params }: PlayerPageProps) {
             </p>
           </div>
         </div>
+
+        <p>
+          <Link
+            className="button tiny"
+            href={`/reportes/crear?usuario=${user.username}`}
+          >
+            Reportar jugador
+          </Link>
+        </p>
 
         <dl className="details">
           <div>
