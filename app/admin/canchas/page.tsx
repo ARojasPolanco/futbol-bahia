@@ -31,6 +31,7 @@ export default async function AdminVenuesPage() {
       <header className="topbar">
         <span className="brand">Fútbol Bahía</span>
         <nav className="topbar-nav">
+          <Link href="/admin">Panel</Link>
           <Link href="/canchas">Canchas</Link>
           <Link href="/partidos">Partidos</Link>
           <Link href="/admin/temporada">Temporada</Link>

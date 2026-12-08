@@ -15,6 +15,20 @@ export const TEAM_STATUS_LABELS: Record<string, string> = {
   archived: "Archivado",
 };
 
+export const ADMIN_TEAM_STATUSES = [
+  "active",
+  "incomplete",
+  "archived",
+] as const;
+
+export function isAdminTeamStatus(
+  value: string,
+): value is (typeof ADMIN_TEAM_STATUSES)[number] {
+  return ADMIN_TEAM_STATUSES.includes(
+    value as (typeof ADMIN_TEAM_STATUSES)[number],
+  );
+}
+
 export const TEAM_ROLE_LABELS: Record<string, string> = {
   captain: "Capitán",
   subcaptain: "Subcapitán",

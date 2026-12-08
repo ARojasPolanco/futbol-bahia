@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { auth } from "@/auth";
+import { isAdmin } from "@/lib/admin";
 import { SignInButtons } from "@/components/sign-in-buttons";
 import {
   signInWithDev,
@@ -35,6 +36,9 @@ export default async function Home() {
               <Link href="/reportes">Reportes</Link>
               <Link href="/sanciones">Sanciones</Link>
               <Link href="/notificaciones">Notificaciones</Link>
+              {isAdmin(session.user.email) ? (
+                <Link href="/admin">Panel</Link>
+              ) : null}
             </>
           ) : null}
           <span className="muted">

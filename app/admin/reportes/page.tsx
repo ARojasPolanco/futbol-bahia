@@ -54,6 +54,7 @@ export default async function AdminReportsPage({
       <header className="topbar">
         <span className="brand">Fútbol Bahía</span>
         <nav className="topbar-nav">
+          <Link href="/admin">Panel</Link>
           <Link href="/tabla">Tabla</Link>
           <Link href="/admin/disputas">Disputas</Link>
           <Link href="/admin/resultados">Resultados</Link>

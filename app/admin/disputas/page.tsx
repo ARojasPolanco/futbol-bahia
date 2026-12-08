@@ -57,6 +57,7 @@ export default async function AdminDisputesPage({
       <header className="topbar">
         <span className="brand">Fútbol Bahía</span>
         <nav className="topbar-nav">
+          <Link href="/admin">Panel</Link>
           <Link href="/tabla">Tabla</Link>
           <Link href="/goleadores">Goleadores</Link>
           <Link href="/admin/canchas">Canchas</Link>
