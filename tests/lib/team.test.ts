@@ -4,6 +4,7 @@ import {
   generateInviteCode,
   getTeamLimits,
   getTeamStatus,
+  isAdminTeamStatus,
   normalizeInviteCode,
   slugifyTeamName,
   validateTeamInput,
@@ -21,12 +22,17 @@ describe("team", () => {
   });
 
   it("devuelve los límites por formato", () => {
-    expect(getTeamLimits("F5")).toEqual({ min: 5, max: 10 });
-    expect(getTeamLimits("F7")).toEqual({ min: 7, max: 12 });
+    expect(getTeamLimits("F5")).toEqual({ min: 5, max: 10 });    expect(getTeamLimits("F7")).toEqual({ min: 7, max: 12 });
     expect(getTeamLimits("F9")).toEqual({ min: 9, max: 15 });
     expect(getTeamLimits("F11")).toEqual({ min: 11, max: 18 });
   });
 
+  it("valida los estados que puede fijar administración", () => {
+    expect(isAdminTeamStatus("active")).toBe(true);
+    expect(isAdminTeamStatus("archived")).toBe(true);
+    expect(isAdminTeamStatus("suspended")).toBe(false);
+    expect(isAdminTeamStatus("otro")).toBe(false);
+  });
   it("calcula el estado del equipo", () => {
     expect(getTeamStatus("F5", 4)).toBe("incomplete");
     expect(getTeamStatus("F5", 5)).toBe("active");

@@ -1,7 +1,7 @@
 # E5.1 y E5.2 — Reportes, sanciones, notificaciones y auditoría
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** reportes con evidencia, derecho a respuesta, notificaciones in-app, resolución administrativa, auditoría, guardado local de imágenes, sanciones, bloqueo por sanción activa, apelaciones y email solo para sanciones.
+**Alcance:** reportes con evidencia, derecho a respuesta, notificaciones in-app, resolución administrativa, auditoría, guardado local de imágenes, sanciones, bloqueo por sanción activa, apelaciones, email solo para sanciones y panel de administración con métricas, usuarios y equipos.
 
 ## Tests de componente y unidad
 
@@ -14,7 +14,7 @@
 Resultado:
 
 - **29 archivos de test**
-- **83 tests pasaron**
+- **84 tests pasaron**
 
 Salida completa: [`component-tests.txt`](component-tests.txt)  
 Typecheck: [`typecheck.txt`](typecheck.txt)  
@@ -98,6 +98,14 @@ Entorno local:
   - `NEXT_PUBLIC_APP_URL`
 - El centro de notificaciones muestra el estado del email de cada sanción.
 
+### 6. Panel de administración
+
+1. `/admin` mostró métricas: jugadores, equipos, partidos, reportes abiertos, disputas, sanciones y apelaciones.
+2. `/admin/usuarios` listó usuarios con equipo, rol y sanciones activas, con búsqueda por nombre, usuario o email.
+3. `/admin/equipos` listó plantel, formatos, capitán y sanciones.
+4. Se cambió **Deportivo Tercero** a archivado y después a incompleto.
+5. Cada cambio quedó auditado como `team.status_changed`.
+
 ## Capturas
 
 ### 1. Avatar de perfil de 5 cm
@@ -140,10 +148,20 @@ Entorno local:
 
 ![Email de sanción](10-email-sancion.jpeg)
 
+### 11. Panel de administración
+
+![Panel](11-panel-admin.jpeg)
+
+### 12. Administración de usuarios
+
+![Admin usuarios](12-admin-usuarios.jpeg)
+
+### 13. Administración de equipos
+
+![Admin equipos](13-admin-equipos.jpeg)
+
 ## Pendientes de E5
 
-- Panel de administración completo de usuarios y equipos.
-- Métricas operativas.
 - Extender la suspensión a todos los flujos de invitación de jugadores.
 - Probar el envío real de email con credenciales de Resend.
 - Probar Cloudinary con credenciales.
