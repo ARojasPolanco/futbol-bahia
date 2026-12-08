@@ -1,6 +1,8 @@
 import {
+  boolean,
   date,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -124,5 +126,132 @@ export const invitations = pgTable(
     index("invitations_team_idx").on(table.teamId),
     index("invitations_recipient_idx").on(table.recipientUserId),
     index("invitations_status_idx").on(table.status),
+  ],
+);
+
+export const venues = pgTable(
+  "venues",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: text("name").notNull(),
+    address: text("address").notNull(),
+    zone: text("zone").notNull(),
+    formats: jsonb("formats").$type<string[]>().default([]).notNull(),
+    phone: text("phone"),
+    mapsUrl: text("maps_url"),
+    referencePrice: integer("reference_price"),
+    bookingInstructions: text("booking_instructions"),
+    status: text("status").notNull().default("active"),
+    createdBy: uuid("created_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("venues_zone_idx").on(table.zone),
+    index("venues_status_idx").on(table.status),
+  ],
+);
+
+export const matches = pgTable(
+  "matches",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    creatorTeamId: uuid("creator_team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    creatorUserId: uuid("creator_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    opponentTeamId: uuid("opponent_team_id").references(() => teams.id, {
+      onDelete: "set null",
+    }),
+    venueId: uuid("venue_id")
+      .notNull()
+      .references(() => venues.id, { onDelete: "restrict" }),
+    venueNameSnapshot: text("venue_name_snapshot").notNull(),
+    courtLabel: text("court_label"),
+    format: text("format").notNull(),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
+    durationMinutes: integer("duration_minutes").notNull().default(60),
+    pricePerTeam: integer("price_per_team").notNull().default(0),
+    level: text("level").notNull().default("intermedio"),
+    gender: text("gender").notNull().default("mixto"),
+    visibility: text("visibility").notNull().default("open"),
+    status: text("status").notNull().default("published_open"),
+    bookingDeclared: boolean("booking_declared").notNull().default(true),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("matches_status_idx").on(table.status),
+    index("matches_scheduled_idx").on(table.scheduledAt),
+    index("matches_creator_team_idx").on(table.creatorTeamId),
+    index("matches_opponent_team_idx").on(table.opponentTeamId),
+    index("matches_venue_idx").on(table.venueId),
+  ],
+);
+
+export const matchApplications = pgTable(
+  "match_applications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    applicantTeamId: uuid("applicant_team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    applicantUserId: uuid("applicant_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    message: text("message"),
+    status: text("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("match_applications_match_team_unique").on(
+      table.matchId,
+      table.applicantTeamId,
+    ),
+    index("match_applications_match_idx").on(table.matchId),
+    index("match_applications_status_idx").on(table.status),
+  ],
+);
+
+export const matchGuests = pgTable(
+  "match_guests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("match_guests_match_idx").on(table.matchId),
+    index("match_guests_team_idx").on(table.teamId),
   ],
 );
