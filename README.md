@@ -2,7 +2,7 @@
 
 **Plan de producto v0.3 — borrador para validación**  
 **Fecha:** 6-7 de diciembre de 2026  
-**Estado:** E0 completo. E1.1/E1.2 implementados. E2.1 implementado; quedan notificaciones/auditoría y fotos/moderación de E1.  
+**Estado:** E0 completo. E1.1/E1.2 implementados. E2.1 implementado. E3.1 implementado; quedan invitaciones directas y jugadores libres.  
 **Decisiones iniciales:** D01-D06 y D21-D23 cerradas, y reglas de puntos definidas.  
 **Stack:** Next.js + Postgres; Render free (Docker) para producción, Vercel para previews, Neon y Cloudinary.
 
