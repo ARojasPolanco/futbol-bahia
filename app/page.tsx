@@ -1,0 +1,108 @@
+import Link from "next/link";
+import { auth } from "@/auth";
+import { SignInButtons } from "@/components/sign-in-buttons";
+import {
+  signInWithDev,
+  signInWithGoogle,
+  signOutAction,
+} from "./actions";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const session = await auth();
+  const googleEnabled = Boolean(
+    process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
+  );
+  const devEnabled =
+    process.env.NODE_ENV !== "production" &&
+    process.env.AUTH_DEV_LOGIN === "true";
+
+  return (
+    <main className="shell">
+      <header className="topbar">
+        <span className="brand">Fútbol Bahía</span>
+        <nav className="topbar-nav">
+          <Link href="/equipo">Mi equipo</Link>
+          <Link href="/buscar">Buscar</Link>
+          {session?.user ? (
+            <Link href="/invitaciones">Invitaciones</Link>
+          ) : null}
+          <span className="muted">
+            {session?.user ? session.user.email : "Etapa 0"}
+          </span>
+        </nav>
+      </header>
+
+      <section className="hero">
+        <div>
+          <p className="eyebrow">Liga amateur</p>
+          <h1>La liga amateur de Bahía Blanca.</h1>
+          <p className="lead">
+            Equipos, partidos, resultados y una tabla que importa.
+          </p>
+        </div>
+
+        {session?.user ? (
+          <section className="auth-card">
+            <p className="eyebrow">Sesión activa</p>
+            <h2>Hola, {session.user.name ?? "jugador"}.</h2>
+            {session.user.username ? (
+              <p className="muted">
+                @{session.user.username}#{session.user.hashtag}
+              </p>
+            ) : (
+              <p className="muted">
+                Todavía no elegiste tu nombre de usuario.
+              </p>
+            )}
+
+            <div className="actions">
+              {session.user.username ? (
+                <Link className="button primary" href="/cuenta">
+                  Ver mi cuenta
+                </Link>
+              ) : (
+                <Link className="button primary" href="/onboarding/username">
+                  Elegir nombre de usuario
+                </Link>
+              )}
+              <form action={signOutAction}>
+                <button className="button secondary" type="submit">
+                  Cerrar sesión
+                </button>
+              </form>
+            </div>
+          </section>
+        ) : (
+          <SignInButtons
+            googleAction={signInWithGoogle}
+            devAction={signInWithDev}
+            googleEnabled={googleEnabled}
+            devEnabled={devEnabled}
+          />
+        )}
+      </section>
+
+      <section className="grid" aria-label="Resumen del proyecto">
+        <article>
+          <strong>MVP</strong>
+          <span>Equipos, partidos, resultados y tabla.</span>
+        </article>
+        <article>
+          <strong>Stack</strong>
+          <span>Next.js, Postgres y Cloudinary.</span>
+        </article>
+        <article>
+          <strong>Deploy</strong>
+          <span>Vercel + Neon + Render.</span>
+        </article>
+      </section>
+
+      <footer>
+        <span>Fútbol Bahía</span>
+        <span>v0.1 — Etapa 0</span>
+      </footer>
+    </main>
+  );
+}
