@@ -1,7 +1,7 @@
-# E3.1 — Canchas y partidos abiertos
+# E3 — Canchas y partidos
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** perfiles de canchas, creación de partidos, listado de partidos abiertos, postulaciones, aceptar/rechazar, confirmación y guests.
+**Alcance:** perfiles de canchas, partidos abiertos, postulaciones, invitación directa a equipos, jugadores libres, guests, reprogramación, conflictos de horario y estado oficial/amistoso.
 
 ## Tests de componente y unidad
 
@@ -9,12 +9,15 @@
 - `tests/lib/match.test.ts`: validación de partidos, fecha futura, reserva y corte de 3 horas.
 - `tests/components/venue-form.test.tsx`: formulario de cancha.
 - `tests/components/match-form.test.tsx`: formulario de partido.
+- `tests/components/match-invite-form.test.tsx`: invitación directa a un equipo.
+- `tests/components/free-agent-invite-form.test.tsx`: invitación a jugador libre.
+- `tests/components/reschedule-form.test.tsx`: reprogramación y acuerdo del rival.
 - Tests anteriores de equipos, perfil, auth y búsqueda.
 
 Resultado:
 
-- **14 archivos de test**
-- **43 tests pasaron**
+- **17 archivos de test**
+- **46 tests pasaron**
 
 Salida completa: [`component-tests.txt`](component-tests.txt)  
 Typecheck: [`typecheck.txt`](typecheck.txt)  
@@ -37,27 +40,41 @@ Entorno local:
 3. Se creó **Complejo Norte**, Av. Alem 123, Bahía Blanca centro, F5/F7, teléfono y precio de referencia.
 4. La cancha apareció en el directorio.
 
-### Partido
+### Partido abierto y postulación
 
-1. Se abrió `/partidos/crear`.
-2. Se publicó un partido de Bahía FC:
-   - F5.
-   - 10/12/2026 20:00.
-   - Complejo Norte, Cancha 1.
-   - $45.000 por equipo.
-   - Nivel intermedio, mixto.
-3. Como el equipo está incompleto, el sistema avisó que el partido no será oficial hasta completar el plantel.
-4. Se agregó el invitado **Invitado Uno** (1 de 3).
+1. Se creó un partido de Bahía FC para el 10/12/2026.
+2. Se agregó el invitado **Invitado Uno**.
+3. Se creó el equipo **Atlético Prueba** con `otro_jugador`.
+4. Atlético Prueba se postuló.
+5. Bahía FC aceptó la postulación.
+6. El partido quedó confirmado como **Amistoso** porque ambos equipos están incompletos.
 
-### Postulación y confirmación
+### Invitación directa
 
-1. Se ingresó como `otro_jugador`.
-2. Se creó el equipo **Atlético Prueba**.
-3. Se abrió el partido y se postuló con un mensaje.
-4. Se volvió a ingresar como `perfil_prueba`.
-5. Se vio la postulación de Atlético Prueba.
-6. Se aceptó la postulación.
-7. El partido pasó a **Confirmado** y mostró Bahía FC vs Atlético Prueba.
+1. Se creó un segundo partido de Bahía FC para el 12/12/2026.
+2. Se invitó directamente a **Atlético Prueba**.
+3. Atlético Prueba aceptó desde `/invitaciones`.
+4. El partido quedó confirmado como **Amistoso**.
+5. La invitación directa no permitió duplicar el partido ni superponer horarios.
+
+### Jugador libre
+
+1. Se creó el usuario `libre_prueba` sin equipo.
+2. Atlético Prueba lo invitó al partido como jugador libre.
+3. `libre_prueba` aceptó desde `/invitaciones`.
+4. El jugador apareció como **Confirmado** en el partido.
+
+### Reprogramación
+
+1. Se ingresó como `perfil_prueba`.
+2. Se cambió la fecha del partido del 12/12/2026 al 13/12/2026.
+3. Se marcó que el rival acordó la reprogramación.
+4. El sistema guardó la nueva fecha y mostró “Partido reprogramado”.
+
+### Solapamiento
+
+1. Se intentó crear otro partido de Bahía FC para el mismo horario del partido reprogramado.
+2. El sistema bloqueó la creación con el mensaje “Tu equipo ya tiene otro partido en ese horario”.
 
 ## Capturas
 
@@ -81,7 +98,7 @@ Entorno local:
 
 ![Guest agregado](05-guest-agregado.jpeg)
 
-### 6. Postulación de Atlético Prueba
+### 6. Postulación
 
 ![Postulación](06-postulacion.jpeg)
 
@@ -89,7 +106,7 @@ Entorno local:
 
 ![Postulación enviada](07-postulacion-enviada.jpeg)
 
-### 8. Postulación recibida por el capitán
+### 8. Postulación recibida
 
 ![Postulación recibida](08-postulacion-recibida.jpeg)
 
@@ -97,14 +114,45 @@ Entorno local:
 
 ![Partido confirmado](09-partido-confirmado.jpeg)
 
-## Pendientes de E3
+### 10. Partido amistoso con opciones E3.2
 
-- Invitación directa a un equipo.
-- Invitación a jugadores libres.
-- Reprogramación de partidos.
-- Advertencia de cancha/horario duplicado con prueba manual.
-- Bloqueo de equipos incompletos para partidos oficiales.
-- Límite de partidos superpuestos por equipo.
+![Partido amistoso](10-partido-amistoso-directo.jpeg)
+
+### 11. Invitación directa enviada
+
+![Invitación directa](11-invitacion-directa.jpeg)
+
+### 12. Invitación directa recibida
+
+![Invitación directa recibida](12-invitacion-directa-recibida.jpeg)
+
+### 13. Invitación directa confirmada
+
+![Invitación directa confirmada](13-invitacion-directa-confirmada.jpeg)
+
+### 14. Invitación a jugador libre
+
+![Invitación libre](14-invitacion-libre-enviada.jpeg)
+
+### 15. Jugador libre recibe la invitación
+
+![Libre recibe](15-invitacion-libre-recibida.jpeg)
+
+### 16. Reprogramación
+
+![Reprogramación](16-reprogramado.jpeg)
+
+### 17. Bloqueo por solapamiento
+
+![Solapamiento](17-solapamiento-error.jpeg)
+
+## Pendientes
+
+- Prueba manual de la advertencia de cancha/horario duplicado. La lógica está implementada, pero no se generó un segundo partido en la misma cancha y horario.
+- Notificaciones push/email de invitaciones y reprogramaciones.
+- Historial de reprogramaciones.
+- Reprogramación con aprobación explícita del rival dentro del sistema, en lugar de declaración.
+- Validación de plantel mínimo para partidos oficiales; hoy los equipos incompletos juegan amistosos.
 
 ## Cómo reproducirlo
 
