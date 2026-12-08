@@ -1,19 +1,20 @@
 # E5.1 y E5.2 — Reportes, sanciones, notificaciones y auditoría
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** reportes con evidencia, derecho a respuesta, notificaciones in-app, resolución administrativa, auditoría, guardado local de imágenes, sanciones, bloqueo por sanción activa y apelaciones.
+**Alcance:** reportes con evidencia, derecho a respuesta, notificaciones in-app, resolución administrativa, auditoría, guardado local de imágenes, sanciones, bloqueo por sanción activa, apelaciones y email solo para sanciones.
 
 ## Tests de componente y unidad
 
 - `tests/lib/reports.test.ts`: categorías, validación de reportes, resolución y partes habilitadas.
 - `tests/lib/sanctions.test.ts`: vigencia, bloqueos por tipo, validación de sanciones y apelaciones.
+- `tests/lib/email.test.ts`: configuración, contenido y envío de emails de sanción.
 - `tests/components/report-form.test.tsx`: formulario de reporte.
 - Tests anteriores de resultado, goleadores, disputas, podios, formatos, equipos, canchas, perfil y auth.
 
 Resultado:
 
-- **28 archivos de test**
-- **79 tests pasaron**
+- **29 archivos de test**
+- **83 tests pasaron**
 
 Salida completa: [`component-tests.txt`](component-tests.txt)  
 Typecheck: [`typecheck.txt`](typecheck.txt)  
@@ -86,6 +87,17 @@ Entorno local:
 5. La sanción quedó revocada y la entrada de puntos pasó a `reversed`.
 6. La tabla volvió a **22 puntos**.
 
+### 5. Email solo para sanciones
+
+- Los reportes, respuestas y apelaciones generan solo notificación in-app.
+- Las sanciones y sus revocaciones intentan enviar email con Resend.
+- Sin credenciales, el email queda registrado como `not_configured` y la notificación in-app funciona igual.
+- Configuración:
+  - `RESEND_API_KEY`
+  - `EMAIL_FROM`
+  - `NEXT_PUBLIC_APP_URL`
+- El centro de notificaciones muestra el estado del email de cada sanción.
+
 ## Capturas
 
 ### 1. Avatar de perfil de 5 cm
@@ -124,11 +136,14 @@ Entorno local:
 
 ![Tabla revertida](09-tabla-sancion-revertida.jpeg)
 
+### 10. Estado del email de sanción
+
+![Email de sanción](10-email-sancion.jpeg)
+
 ## Pendientes de E5
 
-- Preferencias de notificación y envío por email.
-- Registro de entrega de notificaciones.
 - Panel de administración completo de usuarios y equipos.
 - Métricas operativas.
-- Suspensión automática de alineaciones en todos los flujos de invitación.
-- Prueba con Cloudinary configurado.
+- Extender la suspensión a todos los flujos de invitación de jugadores.
+- Probar el envío real de email con credenciales de Resend.
+- Probar Cloudinary con credenciales.

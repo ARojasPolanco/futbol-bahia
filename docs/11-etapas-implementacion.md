@@ -365,7 +365,7 @@ Que la tabla sea confiable y que los puntos se calculen solos.
 
 ## 8. Etapa 5 — Confianza y operación (1.5 semanas)
 
-**Estado:** E5.1 y E5.2 implementados: reportes con evidencia, derecho a respuesta, notificaciones in-app, bandeja de reportes, auditoría, guardado local de imágenes, sanciones (advertencia, suspensión, restricción, ban y pérdida de puntos), bloqueo por sanción activa y apelaciones. Pendiente: preferencias de notificación, email, panel completo de usuarios/equipos, métricas y prueba con Cloudinary.
+**Estado:** E5.1 y E5.2 implementados: reportes con evidencia, derecho a respuesta, notificaciones in-app, bandeja de reportes, auditoría, guardado local de imágenes, sanciones (advertencia, suspensión, restricción, ban y pérdida de puntos), bloqueo por sanción activa, apelaciones y email solo para sanciones. Pendiente: panel completo de usuarios/equipos, métricas y pruebas con credenciales de Cloudinary y Resend.
 
 ### Objetivo
 

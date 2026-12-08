@@ -12,7 +12,7 @@ Esta carpeta guarda la evidencia de cada fase: tests de componentes, salida de c
 | E3 | Canchas, partidos, postulaciones, invitación directa, jugadores libres, guests y reprogramación. | [`e3/`](e3/) |
 | E3 — errores | Validaciones, permisos, duplicados y solapamientos. | [`e3/errores/`](e3/errores/) |
 | E4 | Temporada, resultado, confirmación, divisiones, copas, podios, goleadores, disputas, correcciones y estadísticas. | [`e4/`](e4/) |
-| E5.1 y E5.2 | Reportes, sanciones, apelaciones, notificaciones, auditoría e imágenes locales. | [`e5/`](e5/) |
+| E5.1 y E5.2 | Reportes, sanciones, apelaciones, notificaciones in-app, email de sanciones, auditoría e imágenes locales. | [`e5/`](e5/) |
 
 ## Cómo se ejecutan los tests
 
