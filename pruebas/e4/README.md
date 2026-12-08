@@ -1,12 +1,13 @@
 # E4 — Resultados, puntos, tabla y podios
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato, copas de podio, cierre de temporada y podios por formato.
+**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato, copas de podio, cierre de temporada, podios por formato y tabla de goleadores.
 
 ## Tests de componente y unidad
 
 - `tests/lib/result.test.ts`: puntos, validación de marcador, auto-confirmación, cálculo/orden de tabla, copas con mínimo de 5 partidos y posición de un equipo.
-- `tests/components/result-form.test.tsx`: formulario de resultado.
+- `tests/lib/scorers.test.ts`: goles por jugador, autogoles, invitados y validación de goles atribuidos.
+- `tests/components/result-form.test.tsx`: formulario de resultado con goles por jugador y autogoles.
 - `tests/components/season-form.test.tsx`: formulario de temporada.
 - `tests/components/podium-badge.test.tsx`: copas de oro, plata y bronce con número.
 - `tests/components/format-podium.test.tsx`: podio de una división con las tres copas.
@@ -15,8 +16,8 @@
 
 Resultado:
 
-- **23 archivos de test**
-- **61 tests pasaron**
+- **24 archivos de test**
+- **66 tests pasaron**
 
 Salida completa: [`component-tests.txt`](component-tests.txt)  
 Typecheck: [`typecheck.txt`](typecheck.txt)  
@@ -56,6 +57,19 @@ Esto es preparación de datos de prueba, no un flujo de producto.
 4. Se ingresó como `otro.jugador` (Atlético Prueba).
 5. Se aceptó el resultado.
 6. El partido pasó a **Validado** y el resultado a **Confirmado**.
+
+### Goleadores
+
+1. Se preparó el partido **Bahía FC vs Atlético Prueba** como confirmado, oficial y con fecha pasada.
+2. Se cargó el resultado **3-1** y se atribuyeron los goles:
+   - Perfil Prueba: 2.
+   - Jugador Prueba: 1.
+   - Otro Jugador: 1.
+3. El rival confirmó el resultado.
+4. Se abrió `/goleadores?formato=F5`.
+5. La tabla mostró a **Perfil Prueba (2)**, **Jugador Prueba (1)** y **Otro Jugador (1)**.
+
+Los goles de invitados y los autogoles no suman en la tabla individual. El formulario permite dejar en 0 los goles si no se conoce al autor.
 
 ### Tabla
 
@@ -176,14 +190,22 @@ Para dejar la demo con una temporada activa y los podios visibles, el cierre se 
 
 ![Posiciones del equipo](11-equipo-posiciones.jpeg)
 
+### 12. Tabla de goleadores
+
+![Goleadores](12-goleadores.jpeg)
+
+### 13. Formulario con goles por jugador
+
+![Formulario de goleadores](13-formulario-goleadores.jpeg)
+
 ## Pendientes de E4
 
 - Resolución de disputas por soporte.
-- Tabla de goleadores.
 - Correcciones administrativas versionadas.
 - Final de desempate para el 1.º puesto.
 - Prueba manual de auto-confirmación a las 48 horas.
 - Prueba manual de disputa de resultado.
+- Estadísticas de jugador (PJ, promedio e historial).
 - Carga real de F9 y F11.
 
 ## Cómo reproducirlo
