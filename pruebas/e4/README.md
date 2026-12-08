@@ -1,20 +1,22 @@
-# E4.1 — Resultados, puntos y tabla
+# E4 — Resultados, puntos, tabla y palmarés
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato y copas de podio.
+**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato, copas de podio, cierre de temporada y palmarés por formato.
 
 ## Tests de componente y unidad
 
-- `tests/lib/result.test.ts`: puntos, validación de marcador, auto-confirmación y cálculo/orden de tabla.
+- `tests/lib/result.test.ts`: puntos, validación de marcador, auto-confirmación, cálculo/orden de tabla, copas con mínimo de 5 partidos y posición de un equipo.
 - `tests/components/result-form.test.tsx`: formulario de resultado.
 - `tests/components/season-form.test.tsx`: formulario de temporada.
 - `tests/components/podium-badge.test.tsx`: copas de oro, plata y bronce con número.
+- `tests/components/format-podium.test.tsx`: podio de una división con las tres copas.
+- `tests/components/format-positions.test.tsx`: posiciones del equipo por formato.
 - Tests anteriores de canchas, partidos, equipos, perfil y auth.
 
 Resultado:
 
-- **21 archivos de test**
-- **55 tests pasaron**
+- **23 archivos de test**
+- **61 tests pasaron**
 
 Salida completa: [`component-tests.txt`](component-tests.txt)  
 Typecheck: [`typecheck.txt`](typecheck.txt)  
@@ -110,6 +112,24 @@ La tabla mostró:
 - Copa de plata con el número 2.
 - Copa de bronce con el número 3.
 
+### Cierre de temporada y palmarés
+
+1. Se ingresó como `perfil_prueba` (admin).
+2. Se abrió `/admin/temporada`.
+3. Se presionó **Cerrar temporada**.
+4. El cierre calculó el podio de cada formato y guardó las copas en `season_awards`.
+5. Se abrió `/palmares` y se vieron los podios de F5 y F7 de la temporada cerrada.
+
+Solo entran equipos con al menos 5 partidos oficiales validados. F9 y F11 no generaron podio porque no tenían resultados.
+
+Para dejar la demo con una temporada activa y un palmarés visible, el cierre se ejecutó sobre la temporada real y después se generó **Temporada Bahía 2025** como temporada cerrada de ejemplo con los mismos podios. Es data de prueba, documentada acá.
+
+### Posiciones por formato en el equipo
+
+1. Se abrió `/equipos/bahia-fc`.
+2. Se mostró **Bahía FC** 1.º de 3 en F5 y 3.º de 3 en F7.
+3. Se mostraron las copas ganadas: oro en F5 y bronce en F7.
+
 ## Capturas
 
 ### 1. Temporada creada
@@ -148,17 +168,22 @@ La tabla mostró:
 
 ![Tabla F9](09-tabla-f9.jpeg)
 
+### 10. Palmarés por formato
+
+![Palmarés](10-palmares.jpeg)
+
+### 11. Posiciones y copas del equipo
+
+![Posiciones del equipo](11-equipo-posiciones.jpeg)
+
 ## Pendientes de E4
 
 - Resolución de disputas por soporte.
-- Cierre de temporada y palmarés.
 - Tabla de goleadores.
 - Correcciones administrativas versionadas.
 - Final de desempate para el 1.º puesto.
 - Prueba manual de auto-confirmación a las 48 horas.
 - Prueba manual de disputa de resultado.
-- Palmarés por formato al cierre de temporada.
-- Posiciones por formato en el perfil del equipo.
 - Carga real de F9 y F11.
 
 ## Cómo reproducirlo

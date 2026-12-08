@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildAwards,
   buildStandings,
+  findTeamPosition,
   getResultPoints,
   isAutoConfirmable,
   validateResultInput,
@@ -66,4 +68,61 @@ describe("result", () => {
     expect(standings[0].goalDifference).toBe(3);
     expect(standings[0].played).toBe(2);
   });
+
+  it("solo da copas a equipos con 5 partidos y corta en 3", () => {
+    const standings = buildStandings([
+      ...makeEntries("a", "Equipo A", 5, 3),
+      ...makeEntries("b", "Equipo B", 4, 3),
+      ...makeEntries("c", "Equipo C", 6, 3),
+      ...makeEntries("d", "Equipo D", 7, 3),
+      ...makeEntries("e", "Equipo E", 5, 1),
+    ]);
+    const awards = buildAwards(standings);
+
+    expect(awards).toHaveLength(3);
+    expect(awards.map((award) => award.teamId)).toEqual(["d", "c", "a"]);
+    expect(awards.map((award) => award.position)).toEqual([1, 2, 3]);
+    expect(awards[0].played).toBe(7);
+  });
+
+  it("no entrega copas si nadie llega a 5 partidos", () => {
+    const standings = buildStandings(makeEntries("a", "Equipo A", 4, 3));
+
+    expect(buildAwards(standings)).toEqual([]);
+  });
+
+  it("encuentra la posición del equipo en la tabla", () => {
+    const standings = buildStandings([
+      ...makeEntries("a", "Equipo A", 6, 3),
+      ...makeEntries("b", "Equipo B", 5, 3),
+      ...makeEntries("c", "Equipo C", 5, 1),
+    ]);
+
+    expect(findTeamPosition(standings, "b")).toEqual({
+      position: 2,
+      totalTeams: 3,
+      played: 5,
+      points: 15,
+      goalDifference: 5,
+    });
+    expect(findTeamPosition(standings, "z")).toBeNull();
+  });
 });
+
+function makeEntries(
+  teamId: string,
+  teamName: string,
+  games: number,
+  pointsEach: number,
+) {
+  return Array.from({ length: games }, () => ({
+    teamId,
+    teamName,
+    teamSlug: teamId,
+    points: pointsEach,
+    goalsFor: 1,
+    goalsAgainst: 0,
+    type: "match",
+    status: "active",
+  }));
+}
