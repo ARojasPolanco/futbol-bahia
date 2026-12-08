@@ -26,3 +26,5 @@ services:
         sync: false
       - key: CRON_SECRET
         generateValue: true
+      - key: ADMIN_EMAILS
+        sync: false
