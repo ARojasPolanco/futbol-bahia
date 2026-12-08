@@ -1,0 +1,37 @@
+Docker y base de datos — E0
+Fecha: 7 de diciembre de 2026
+
+1. Build de la imagen
+   $ docker compose build
+   Resultado: OK
+   Imagen: futbol-bahia-app:latest
+
+2. Levantar app + Postgres
+   $ docker compose up -d
+   Resultado:
+   - futbol-bahia-app-1: Up, puerto 3000
+   - futbol-bahia-db-1: Up (healthy), puerto 5433 -> 5432
+
+3. Health check
+   GET http://localhost:3000/api/health
+   Respuesta:
+   {"status":"ok","service":"futbol-bahia","timestamp":"..."}
+
+4. Home
+   GET http://localhost:3000/
+   Resultado: OK, contiene "Entrá a Fútbol Bahía"
+
+5. Migraciones
+   $ npm run db:generate
+   Resultado:
+   - drizzle/0000_modern_amphibian.sql
+   - drizzle/0001_true_red_wolf.sql
+
+   $ npm run db:migrate
+   Resultado: migrations applied successfully
+
+6. Tabla users
+   Columnas: id, provider, provider_account_id, email, name, image, username,
+   hashtag, birthdate, foot, positions, play_format, level, zone, availability,
+   bio, profile_photo_url, status, created_at, updated_at
+   Índices únicos: email, username, (provider, provider_account_id)

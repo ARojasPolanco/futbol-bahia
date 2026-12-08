@@ -1,0 +1,13 @@
+
+> futbol-bahia@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/advbr/Desktop/futbol-bahia
+
+
+ Test Files  10 passed (10)
+      Tests  32 passed (32)
+   Start at  22:34:20
+   Duration  4.04s (environment 77%, setup 15%, tests 4%, import 3%, transform 1%, worker 1%)
+
