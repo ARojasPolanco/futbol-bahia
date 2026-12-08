@@ -489,6 +489,94 @@ export const resultVersions = pgTable(
   ],
 );
 
+export const reports = pgTable(
+  "reports",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    reporterUserId: uuid("reporter_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reportedUserId: uuid("reported_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    reportedTeamId: uuid("reported_team_id").references(() => teams.id, {
+      onDelete: "set null",
+    }),
+    matchId: uuid("match_id").references(() => matches.id, {
+      onDelete: "set null",
+    }),
+    category: text("category").notNull(),
+    reason: text("reason").notNull(),
+    evidenceUrl: text("evidence_url"),
+    status: text("status").notNull().default("open"),
+    responseText: text("response_text"),
+    responseAt: timestamp("response_at", { withTimezone: true }),
+    resolutionNote: text("resolution_note"),
+    resolvedBy: uuid("resolved_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("reports_reporter_idx").on(table.reporterUserId),
+    index("reports_reported_user_idx").on(table.reportedUserId),
+    index("reports_reported_team_idx").on(table.reportedTeamId),
+    index("reports_status_idx").on(table.status),
+    index("reports_created_idx").on(table.createdAt),
+  ],
+);
+
+export const auditLogs = pgTable(
+  "audit_logs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    actorUserId: uuid("actor_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    action: text("action").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id"),
+    detail: text("detail"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("audit_logs_actor_idx").on(table.actorUserId),
+    index("audit_logs_created_idx").on(table.createdAt),
+    index("audit_logs_entity_idx").on(table.entityType, table.entityId),
+  ],
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    link: text("link"),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("notifications_user_idx").on(table.userId),
+    index("notifications_read_idx").on(table.readAt),
+    index("notifications_created_idx").on(table.createdAt),
+  ],
+);
+
 export const pointEntries = pgTable(
   "point_entries",
   {

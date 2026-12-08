@@ -30,7 +30,11 @@ export default async function Home() {
           <Link href="/equipo">Mi equipo</Link>
           <Link href="/buscar">Buscar</Link>
           {session?.user ? (
-            <Link href="/invitaciones">Invitaciones</Link>
+            <>
+              <Link href="/invitaciones">Invitaciones</Link>
+              <Link href="/reportes">Reportes</Link>
+              <Link href="/notificaciones">Notificaciones</Link>
+            </>
           ) : null}
           <span className="muted">
             {session?.user ? session.user.email : "Etapa 0"}

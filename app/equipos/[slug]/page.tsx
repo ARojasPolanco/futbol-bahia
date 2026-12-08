@@ -122,6 +122,15 @@ export default async function TeamPublicPage({
           </p>
         ) : null}
 
+        <p>
+          <Link
+            className="button tiny"
+            href={`/reportes/crear?equipo=${team.slug}`}
+          >
+            Reportar equipo
+          </Link>
+        </p>
+
         <div className="section-head">
           <div>
             <p className="eyebrow">Temporada activa</p>

@@ -362,6 +362,12 @@ export default async function MatchPage({
           <span className="role-pill">
             {match.isOfficial ? "Oficial" : "Amistoso"}
           </span>
+          <Link
+            className="button tiny"
+            href={`/reportes/crear?partido=${match.id}`}
+          >
+            Reportar
+          </Link>
         </div>
 
         {result ? (
