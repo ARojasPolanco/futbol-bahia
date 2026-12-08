@@ -283,6 +283,8 @@ Que un equipo consiga rival con cancha, fecha, hora, precio y condiciones.
 
 ## 7. Etapa 4 — Resultados, puntos y tabla (2 semanas)
 
+**Estado:** E4.1 implementado: temporada activa, carga de resultado, confirmación, auto-confirmación a las 48 h, libro de puntos, tabla y estado oficial/amistoso. Pendiente E4.2: disputas con soporte, cierre y palmarés, goleadores, correcciones versionadas y final de desempate.
+
 ### Objetivo
 
 Que la tabla sea confiable y que los puntos se calculen solos.
