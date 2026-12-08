@@ -1,18 +1,19 @@
-# E5.1 — Reportes, notificaciones y auditoría
+# E5.1 y E5.2 — Reportes, sanciones, notificaciones y auditoría
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** reportes con evidencia, derecho a respuesta, notificaciones in-app, resolución administrativa, auditoría y guardado local de imágenes.
+**Alcance:** reportes con evidencia, derecho a respuesta, notificaciones in-app, resolución administrativa, auditoría, guardado local de imágenes, sanciones, bloqueo por sanción activa y apelaciones.
 
 ## Tests de componente y unidad
 
 - `tests/lib/reports.test.ts`: categorías, validación de reportes, resolución y partes habilitadas.
+- `tests/lib/sanctions.test.ts`: vigencia, bloqueos por tipo, validación de sanciones y apelaciones.
 - `tests/components/report-form.test.tsx`: formulario de reporte.
 - Tests anteriores de resultado, goleadores, disputas, podios, formatos, equipos, canchas, perfil y auth.
 
 Resultado:
 
-- **27 archivos de test**
-- **74 tests pasaron**
+- **28 archivos de test**
+- **79 tests pasaron**
 
 Salida completa: [`component-tests.txt`](component-tests.txt)  
 Typecheck: [`typecheck.txt`](typecheck.txt)  
@@ -67,6 +68,24 @@ Entorno local:
    - `report.responded`
    - `report.resolved`
 
+### 3. Sanción con bloqueo y apelación
+
+1. El admin aplicó una **restricción** a `otro_jugador` hasta el 20/12.
+2. El usuario recibió la notificación.
+3. Al intentar crear un partido, el sistema mostró: **“Tenés una sanción activa que bloquea crear o gestionar partidos.”**
+4. El usuario apeló desde `/sanciones`.
+5. El admin aceptó la apelación.
+6. La sanción pasó a **Revocada** y el bloqueo dejó de aplicar.
+
+### 4. Pérdida de puntos y reversión
+
+1. El admin aplicó **-3 puntos** a Bahía FC en F5.
+2. La tabla F5 pasó de **22 a 19 puntos**.
+3. El capitán apeló la sanción.
+4. El admin aceptó la apelación.
+5. La sanción quedó revocada y la entrada de puntos pasó a `reversed`.
+6. La tabla volvió a **22 puntos**.
+
 ## Capturas
 
 ### 1. Avatar de perfil de 5 cm
@@ -89,12 +108,27 @@ Entorno local:
 
 ![Auditoría](05-auditoria.jpeg)
 
+### 6. Bloqueo por sanción activa
+
+![Bloqueo por sanción](06-bloqueo-sancion.jpeg)
+
+### 7. Mis sanciones
+
+![Mis sanciones](07-mis-sanciones.jpeg)
+
+### 8. Administración de sanciones y apelaciones
+
+![Admin sanciones](08-admin-sanciones.jpeg)
+
+### 9. Tabla después de revertir la pérdida de puntos
+
+![Tabla revertida](09-tabla-sancion-revertida.jpeg)
+
 ## Pendientes de E5
 
-- Sanciones: advertencia, suspensión, pérdida de puntos, restricción y ban.
-- Bloqueo de acciones por sanción activa.
-- Apelaciones.
 - Preferencias de notificación y envío por email.
 - Registro de entrega de notificaciones.
 - Panel de administración completo de usuarios y equipos.
 - Métricas operativas.
+- Suspensión automática de alineaciones en todos los flujos de invitación.
+- Prueba con Cloudinary configurado.

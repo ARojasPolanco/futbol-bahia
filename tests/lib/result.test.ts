@@ -111,6 +111,25 @@ describe("result", () => {
     expect(findTeamPosition(standings, "z")).toBeNull();
   });
 
+  it("resta puntos de sanción sin sumar partidos jugados", () => {
+    const standings = buildStandings([
+      ...makeEntries("a", "Equipo A", 5, 3),
+      {
+        teamId: "a",
+        teamName: "Equipo A",
+        teamSlug: "a",
+        points: -3,
+        goalsFor: 0,
+        goalsAgainst: 0,
+        type: "sanction",
+        status: "active",
+      },
+    ]);
+
+    expect(standings[0].points).toBe(12);
+    expect(standings[0].played).toBe(5);
+  });
+
   it("etiqueta estados y resoluciones de disputa", () => {
     expect(RESULT_STATUS_LABELS.disputed).toBe("En disputa");
     expect(RESULT_STATUS_LABELS.annulled).toBe("Anulado");

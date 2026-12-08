@@ -2,7 +2,7 @@
 
 **Plan de producto v0.3 — borrador para validación**  
 **Fecha:** 6-7 de diciembre de 2026  
-**Estado:** E0 completo. E1 implementado. E2.1 implementado. E3.2 implementado. E4.1 y E4.2 implementados con divisiones F5/F7/F9/F11, cierre de temporada, podios, goleadores, disputas, correcciones versionadas y estadísticas de jugador. E5.1 implementado con reportes, notificaciones y auditoría; quedan sanciones, apelaciones y bloqueos.  
+**Estado:** E0 completo. E1 implementado. E2.1 implementado. E3.2 implementado. E4.1 y E4.2 implementados con divisiones F5/F7/F9/F11, cierre de temporada, podios, goleadores, disputas, correcciones versionadas y estadísticas de jugador. E5.1 y E5.2 implementados con reportes, sanciones, bloqueos, apelaciones, notificaciones y auditoría; quedan email, preferencias, panel completo y métricas.  
 **Decisiones iniciales:** D01-D06 y D21-D23 cerradas, y reglas de puntos definidas.  
 **Stack:** Next.js + Postgres; Render free (Docker) para producción, Vercel para previews, Neon y Cloudinary.
 
