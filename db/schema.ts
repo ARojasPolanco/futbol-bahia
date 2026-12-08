@@ -433,6 +433,62 @@ export const matchEvents = pgTable(
   ],
 );
 
+export const matchPlayers = pgTable(
+  "match_players",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("match_players_match_user_unique").on(
+      table.matchId,
+      table.userId,
+    ),
+    index("match_players_match_idx").on(table.matchId),
+    index("match_players_team_idx").on(table.teamId),
+    index("match_players_user_idx").on(table.userId),
+  ],
+);
+
+export const resultVersions = pgTable(
+  "result_versions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    homeScore: integer("home_score").notNull(),
+    awayScore: integer("away_score").notNull(),
+    status: text("status").notNull(),
+    reason: text("reason"),
+    changedBy: uuid("changed_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("result_versions_match_version_unique").on(
+      table.matchId,
+      table.version,
+    ),
+    index("result_versions_match_idx").on(table.matchId),
+  ],
+);
+
 export const pointEntries = pgTable(
   "point_entries",
   {
