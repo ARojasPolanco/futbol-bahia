@@ -11,6 +11,8 @@ export const MATCH_GENDERS = ["mixto", "masculino", "femenino"] as const;
 export const MATCH_STATUS_LABELS: Record<string, string> = {
   published_open: "Buscando rival",
   confirmed: "Confirmado",
+  validated: "Validado",
+  disputed: "En disputa",
   cancelled: "Cancelado",
   played: "Jugado",
 };

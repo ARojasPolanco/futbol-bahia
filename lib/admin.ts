@@ -1,4 +1,4 @@
-export function isVenueAdmin(email: string | null | undefined): boolean {
+export function isAdmin(email: string | null | undefined): boolean {
   if (!email) {
     return false;
   }
@@ -10,3 +10,5 @@ export function isVenueAdmin(email: string | null | undefined): boolean {
 
   return admins.includes(email.toLowerCase());
 }
+
+export const isVenueAdmin = isAdmin;

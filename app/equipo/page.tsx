@@ -144,6 +144,7 @@ export default async function TeamPage() {
       <header className="topbar">
         <span className="brand">Fútbol Bahía</span>
         <nav className="topbar-nav">
+          <Link href="/tabla">Tabla</Link>
           <Link href="/partidos">Partidos</Link>
           <Link href="/canchas">Canchas</Link>
           <Link href="/buscar">Buscar</Link>

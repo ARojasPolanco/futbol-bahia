@@ -121,6 +121,9 @@ export default async function CuentaPage() {
           <Link className="button secondary" href="/equipo">
             Mi equipo
           </Link>
+          <Link className="button secondary" href="/tabla">
+            Tabla
+          </Link>
           <Link className="button secondary" href="/partidos">
             Partidos
           </Link>

@@ -14,11 +14,13 @@ import {
   users,
   venues,
 } from "@/db/schema";
+import { DisputeResultForm } from "@/components/dispute-result-form";
 import { FreeAgentInviteForm } from "@/components/free-agent-invite-form";
 import { GuestForm } from "@/components/guest-form";
 import { MatchApplicationForm } from "@/components/match-application-form";
 import { MatchInviteForm } from "@/components/match-invite-form";
 import { RescheduleForm } from "@/components/reschedule-form";
+import { ResultForm } from "@/components/result-form";
 import {
   formatMatchDate,
   formatMatchPrice,
@@ -32,11 +34,16 @@ import {
   addGuest,
   applyToMatch,
   cancelMatch,
+  confirmResult,
+  disputeResult,
   inviteFreeAgent,
   rejectApplication,
   rescheduleMatch,
   sendMatchInvite,
+  submitResult,
 } from "../actions";
+import { RESULT_STATUS_LABELS } from "@/lib/result";
+import { getMatchResult } from "@/lib/results-service";
 
 type MatchPageProps = {
   params: Promise<{ id: string }>;
@@ -48,6 +55,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   cutoff: "El partido está a menos de 3 horas.",
   "same-day": "El jugador ya tiene un partido aceptado ese día.",
   "not-free": "El jugador ya no está libre.",
+  "result-permission": "No tenés permisos para confirmar ese resultado.",
 };
 
 export const dynamic = "force-dynamic";
@@ -102,6 +110,8 @@ export default async function MatchPage({
     .select()
     .from(matchGuests)
     .where(eq(matchGuests.matchId, match.id));
+
+  const result = await getMatchResult(match.id);
 
   const directInvites = await db
     .select({
@@ -194,6 +204,20 @@ export default async function MatchPage({
       match.status === "published_open" &&
       !existingApplication &&
       !isWithinMatchCutoff(match.scheduledAt, 3),
+  );
+
+  const canSubmitResult = Boolean(
+    isAnyOperator &&
+      match.status === "confirmed" &&
+      match.opponentTeamId &&
+      !result &&
+      match.scheduledAt <= new Date(),
+  );
+  const canRespondToResult = Boolean(
+    result &&
+      result.status === "pending" &&
+      operatorTeamId &&
+      operatorTeamId !== result.submittedByTeamId,
   );
 
   const pendingDirectInvites = directInvites.filter(
@@ -289,6 +313,78 @@ export default async function MatchPage({
             <dd>{match.notes ?? "Sin notas"}</dd>
           </div>
         </dl>
+      </section>
+
+      <section className="panel">
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">Resultado</p>
+            <h2>{result ? "Marcador" : "Cargar resultado"}</h2>
+          </div>
+          <span className="role-pill">
+            {match.isOfficial ? "Oficial" : "Amistoso"}
+          </span>
+        </div>
+
+        {result ? (
+          <>
+            <div className="score-display">
+              <strong>{result.homeScore}</strong>
+              <span>-</span>
+              <strong>{result.awayScore}</strong>
+            </div>
+            <p className="muted">
+              {RESULT_STATUS_LABELS[result.status] ?? result.status}
+            </p>
+
+            {result.status === "pending" && canRespondToResult ? (
+              <div className="result-actions">
+                <form action={confirmResult}>
+                  <input
+                    type="hidden"
+                    name="resultId"
+                    value={result.id}
+                  />
+                  <button className="button primary" type="submit">
+                    Aceptar resultado
+                  </button>
+                </form>
+                <DisputeResultForm
+                  action={disputeResult}
+                  resultId={result.id}
+                />
+              </div>
+            ) : null}
+
+            {result.status === "pending" && !canRespondToResult ? (
+              <p className="muted">
+                Esperando confirmación del rival.
+              </p>
+            ) : null}
+
+            {result.disputeReason ? (
+              <p className="notice">{result.disputeReason}</p>
+            ) : null}
+          </>
+        ) : canSubmitResult ? (
+          <ResultForm
+            action={submitResult}
+            matchId={match.id}
+            homeTeamName={creatorTeam.name}
+            awayTeamName={opponentTeam?.name ?? "Rival"}
+          />
+        ) : match.status === "confirmed" ? (
+          <p className="muted">
+            El resultado se puede cargar cuando termine el partido.
+          </p>
+        ) : null}
+
+        {!match.isOfficial ? (
+          <p className="notice">
+            Partido amistoso: el resultado queda registrado, pero no suma a la
+            tabla.
+          </p>
+        ) : null}
       </section>
 
       {isCreatorOperator ? (

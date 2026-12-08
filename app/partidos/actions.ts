@@ -10,6 +10,7 @@ import {
   matchGuests,
   matchInvites,
   matchPlayerInvites,
+  matchResults,
   matches,
   teamMemberships,
   teams,
@@ -21,6 +22,11 @@ import {
   isWithinMatchCutoff,
   validateMatchInput,
 } from "@/lib/match";
+import {
+  confirmResultById,
+  getActiveSeason,
+} from "@/lib/results-service";
+import { validateResultInput } from "@/lib/result";
 
 export type MatchFormState = {
   error: string;
@@ -48,6 +54,16 @@ export type FreeAgentInviteState = {
 };
 
 export type RescheduleState = {
+  error: string;
+  success?: string;
+};
+
+export type ResultFormState = {
+  error: string;
+  success?: string;
+};
+
+export type DisputeState = {
   error: string;
   success?: string;
 };
@@ -253,6 +269,7 @@ export async function createMatch(
   }
 
   const scheduledAt = new Date(input.scheduledAt);
+  const activeSeason = await getActiveSeason();
 
   if (await hasTeamConflict(team.id, scheduledAt, 60)) {
     return {
@@ -263,6 +280,7 @@ export async function createMatch(
   const [match] = await db
     .insert(matches)
     .values({
+      seasonId: activeSeason?.id ?? null,
       creatorTeamId: team.id,
       creatorUserId: session.user.id,
       venueId: venue.id,
@@ -1139,4 +1157,176 @@ export async function rescheduleMatch(
   revalidatePath("/partidos");
 
   return { error: "", success: "Partido reprogramado." };
+}
+
+export async function submitResult(
+  _previousState: ResultFormState,
+  formData: FormData,
+): Promise<ResultFormState> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const matchId = String(formData.get("matchId") ?? "");
+  const homeScore = Number(formData.get("homeScore") ?? 0);
+  const awayScore = Number(formData.get("awayScore") ?? 0);
+  const [match] = await db
+    .select()
+    .from(matches)
+    .where(eq(matches.id, matchId))
+    .limit(1);
+
+  if (!match || match.status === "cancelled") {
+    return { error: "El partido no está disponible." };
+  }
+
+  if (!match.opponentTeamId) {
+    return { error: "El partido todavía no tiene rival." };
+  }
+
+  if (match.scheduledAt > new Date()) {
+    return { error: "El partido todavía no se jugó." };
+  }
+
+  const operatorTeamId = await getOperatorTeamForMatch(
+    match,
+    session.user.id,
+  );
+
+  if (!operatorTeamId) {
+    return { error: "Solo el capitán o subcapitán pueden cargar el resultado." };
+  }
+
+  const validationError = validateResultInput(homeScore, awayScore);
+
+  if (validationError) {
+    return { error: validationError };
+  }
+
+  const [existing] = await db
+    .select()
+    .from(matchResults)
+    .where(eq(matchResults.matchId, match.id))
+    .limit(1);
+
+  if (existing) {
+    return { error: "Este partido ya tiene un resultado cargado." };
+  }
+
+  await db.insert(matchResults).values({
+    matchId: match.id,
+    submittedBy: session.user.id,
+    submittedByTeamId: operatorTeamId,
+    homeScore: Math.round(homeScore),
+    awayScore: Math.round(awayScore),
+    status: "pending",
+  });
+
+  revalidatePath(`/partidos/${match.id}`);
+  revalidatePath("/tabla");
+
+  return {
+    error: "",
+    success: "Resultado enviado. El rival tiene 48 horas para confirmar.",
+  };
+}
+
+export async function confirmResult(formData: FormData) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const resultId = String(formData.get("resultId") ?? "");
+  const [row] = await db
+    .select({
+      result: matchResults,
+      match: matches,
+    })
+    .from(matchResults)
+    .innerJoin(matches, eq(matchResults.matchId, matches.id))
+    .where(eq(matchResults.id, resultId))
+    .limit(1);
+
+  if (!row || row.result.status !== "pending") {
+    redirect(`/partidos/${row?.match.id ?? ""}`);
+  }
+
+  const operatorTeamId = await getOperatorTeamForMatch(
+    row.match,
+    session.user.id,
+  );
+
+  if (
+    !operatorTeamId ||
+    operatorTeamId === row.result.submittedByTeamId
+  ) {
+    redirect(`/partidos/${row.match.id}?error=result-permission`);
+  }
+
+  await confirmResultById(row.result.id);
+
+  revalidatePath(`/partidos/${row.match.id}`);
+  revalidatePath("/tabla");
+  redirect(`/partidos/${row.match.id}`);
+}
+
+export async function disputeResult(
+  _previousState: DisputeState,
+  formData: FormData,
+): Promise<DisputeState> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const resultId = String(formData.get("resultId") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim();
+  const [row] = await db
+    .select({
+      result: matchResults,
+      match: matches,
+    })
+    .from(matchResults)
+    .innerJoin(matches, eq(matchResults.matchId, matches.id))
+    .where(eq(matchResults.id, resultId))
+    .limit(1);
+
+  if (!row || row.result.status !== "pending") {
+    return { error: "El resultado ya no se puede disputar." };
+  }
+
+  const operatorTeamId = await getOperatorTeamForMatch(
+    row.match,
+    session.user.id,
+  );
+
+  if (
+    !operatorTeamId ||
+    operatorTeamId === row.result.submittedByTeamId
+  ) {
+    return { error: "No tenés permisos para disputar este resultado." };
+  }
+
+  if (reason.length < 5) {
+    return { error: "Contá brevemente por qué disputás el resultado." };
+  }
+
+  await db
+    .update(matchResults)
+    .set({
+      status: "disputed",
+      disputeReason: reason,
+      updatedAt: new Date(),
+    })
+    .where(eq(matchResults.id, row.result.id));
+
+  revalidatePath(`/partidos/${row.match.id}`);
+  revalidatePath("/tabla");
+
+  return { error: "", success: "Resultado disputado. Soporte lo va a revisar." };
 }

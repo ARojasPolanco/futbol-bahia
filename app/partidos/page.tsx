@@ -34,6 +34,7 @@ export default async function MatchesPage() {
       <header className="topbar">
         <span className="brand">Fútbol Bahía</span>
         <nav className="topbar-nav">
+          <Link href="/tabla">Tabla</Link>
           <Link href="/canchas">Canchas</Link>
           <Link href="/equipo">Mi equipo</Link>
           <Link href="/cuenta">Mi cuenta</Link>
