@@ -584,9 +584,9 @@ export const pointEntries = pgTable(
     seasonId: uuid("season_id")
       .notNull()
       .references(() => seasons.id, { onDelete: "cascade" }),
-    matchId: uuid("match_id")
-      .notNull()
-      .references(() => matches.id, { onDelete: "cascade" }),
+    matchId: uuid("match_id").references(() => matches.id, {
+      onDelete: "cascade",
+    }),
     teamId: uuid("team_id")
       .notNull()
       .references(() => teams.id, { onDelete: "cascade" }),
@@ -614,6 +614,80 @@ export const pointEntries = pgTable(
     ),
     index("point_entries_team_idx").on(table.teamId),
     index("point_entries_status_idx").on(table.status),
+  ],
+);
+
+export const sanctions = pgTable(
+  "sanctions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    reportId: uuid("report_id").references(() => reports.id, {
+      onDelete: "set null",
+    }),
+    targetUserId: uuid("target_user_id").references(() => users.id, {
+      onDelete: "cascade",
+    }),
+    targetTeamId: uuid("target_team_id").references(() => teams.id, {
+      onDelete: "cascade",
+    }),
+    type: text("type").notNull(),
+    reason: text("reason").notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    status: text("status").notNull().default("active"),
+    pointsDeducted: integer("points_deducted").notNull().default(0),
+    format: text("format"),
+    seasonId: uuid("season_id").references(() => seasons.id, {
+      onDelete: "set null",
+    }),
+    pointEntryId: uuid("point_entry_id").references(() => pointEntries.id, {
+      onDelete: "set null",
+    }),
+    createdBy: uuid("created_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("sanctions_target_user_idx").on(table.targetUserId),
+    index("sanctions_target_team_idx").on(table.targetTeamId),
+    index("sanctions_status_idx").on(table.status),
+    index("sanctions_created_idx").on(table.createdAt),
+  ],
+);
+
+export const appeals = pgTable(
+  "appeals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sanctionId: uuid("sanction_id")
+      .notNull()
+      .references(() => sanctions.id, { onDelete: "cascade" }),
+    appellantUserId: uuid("appellant_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    status: text("status").notNull().default("pending"),
+    resolutionNote: text("resolution_note"),
+    resolvedBy: uuid("resolved_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("appeals_sanction_idx").on(table.sanctionId),
+    index("appeals_appellant_idx").on(table.appellantUserId),
+    index("appeals_status_idx").on(table.status),
   ],
 );
 
