@@ -365,6 +365,8 @@ Que la tabla sea confiable y que los puntos se calculen solos.
 
 ## 8. Etapa 5 — Confianza y operación (1.5 semanas)
 
+**Estado:** E5.1 implementado: reportes con evidencia, derecho a respuesta, notificaciones in-app, bandeja de reportes, auditoría y guardado local de imágenes. Pendiente E5.2: sanciones, bloqueo de acciones, apelaciones, preferencias de notificación, email, panel completo de usuarios/equipos y métricas.
+
 ### Objetivo
 
 Que soporte pueda resolver reportes y que la liga funcione sin tocar la base de datos.
