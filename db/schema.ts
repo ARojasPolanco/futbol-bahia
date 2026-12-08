@@ -399,6 +399,33 @@ export const matchResults = pgTable(
   ],
 );
 
+export const matchEvents = pgTable(
+  "match_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    playerId: uuid("player_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    type: text("type").notNull().default("goal"),
+    minute: integer("minute"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("match_events_match_idx").on(table.matchId),
+    index("match_events_player_idx").on(table.playerId),
+    index("match_events_team_idx").on(table.teamId),
+    index("match_events_type_idx").on(table.type),
+  ],
+);
+
 export const pointEntries = pgTable(
   "point_entries",
   {
