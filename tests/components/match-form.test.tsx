@@ -8,6 +8,7 @@ describe("MatchForm", () => {
       <MatchForm
         action={vi.fn()}
         defaultFormat="F5"
+        allowedFormats={["F5", "F7"]}
         venues={[
           {
             id: "venue-1",

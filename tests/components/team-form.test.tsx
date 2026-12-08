@@ -12,6 +12,7 @@ describe("TeamForm", () => {
           teamId: "team-1",
           name: "Bahía FC",
           format: "F7",
+          formats: ["F7"],
           zone: "Bahía Blanca centro",
           logoUrl: null,
           cloudinaryConfigured: false,

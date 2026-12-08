@@ -6,7 +6,11 @@ import {
 
 describe("venue", () => {
   it("normaliza formatos válidos", () => {
-    expect(normalizeVenueFormats(["F5", "F7", "F9"])).toEqual(["F5", "F7"]);
+    expect(normalizeVenueFormats(["F5", "F7", "F9", "F8"])).toEqual([
+      "F5",
+      "F7",
+      "F9",
+    ]);
   });
 
   it("valida una cancha completa", () => {

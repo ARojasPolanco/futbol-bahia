@@ -23,6 +23,7 @@ describe("team", () => {
   it("devuelve los límites por formato", () => {
     expect(getTeamLimits("F5")).toEqual({ min: 5, max: 10 });
     expect(getTeamLimits("F7")).toEqual({ min: 7, max: 12 });
+    expect(getTeamLimits("F9")).toEqual({ min: 9, max: 15 });
     expect(getTeamLimits("F11")).toEqual({ min: 11, max: 18 });
   });
 
@@ -42,7 +43,7 @@ describe("team", () => {
       validateTeamInput({ name: "Bahía FC", format: "F7", zone: "Centro" }),
     ).toBeNull();
     expect(
-      validateTeamInput({ name: "Bahía FC", format: "F9", zone: "Centro" }),
+      validateTeamInput({ name: "Bahía FC", format: "F8", zone: "Centro" }),
     ).toContain("formato válido");
   });
 

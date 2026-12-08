@@ -1,7 +1,7 @@
 # E4.1 — Resultados, puntos y tabla
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos y tabla de posiciones.
+**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato y copas de podio.
 
 ## Tests de componente y unidad
 
@@ -63,6 +63,39 @@ Esto es preparación de datos de prueba, no un flujo de producto.
 4. Atlético Prueba quedó 2.º con 0 puntos, 1 GF y 3 GC.
 5. No se mostró insignia de podio porque ningún equipo llegó a 5 partidos.
 
+### Divisiones por formato
+
+La temporada tiene cuatro divisiones independientes:
+
+- F5.
+- F7.
+- F9.
+- F11.
+
+El mismo equipo puede competir en varios formatos con el mismo plantel. Cada formato tiene su propia tabla, sus propios puntos y sus propias copas.
+
+Datos de prueba:
+
+**F5:**
+
+| Posición | Equipo | Pts |
+|---:|---|---:|
+| 1.º | Bahía FC | 15 |
+| 2.º | Atlético Prueba | 9 |
+| 3.º | Deportivo Tercero | 6 |
+
+**F7:**
+
+| Posición | Equipo | Pts |
+|---:|---|---:|
+| 1.º | Atlético Prueba | 21 |
+| 2.º | Deportivo Tercero | 9 |
+| 3.º | Bahía FC | 0 |
+
+El mismo Bahía FC es primero en F5 y tercero en F7. Atlético Prueba es segundo en F5 y primero en F7. Las tablas no se mezclan.
+
+Se probaron las pestañas F5, F7 y F9. F9 aparece vacía porque todavía no tiene resultados cargados.
+
 ### Insignias de podio
 
 Para probar las copas se agregaron datos de prueba con tres equipos y al menos 5 partidos cada uno:
@@ -103,6 +136,18 @@ La tabla mostró:
 
 ![Copas de podio](06-copas-podio.jpeg)
 
+### 7. Tabla F5
+
+![Tabla F5](07-tabla-f5.jpeg)
+
+### 8. Tabla F7
+
+![Tabla F7](08-tabla-f7.jpeg)
+
+### 9. Tabla F9 vacía
+
+![Tabla F9](09-tabla-f9.jpeg)
+
 ## Pendientes de E4
 
 - Resolución de disputas por soporte.
@@ -112,6 +157,9 @@ La tabla mostró:
 - Final de desempate para el 1.º puesto.
 - Prueba manual de auto-confirmación a las 48 horas.
 - Prueba manual de disputa de resultado.
+- Palmarés por formato al cierre de temporada.
+- Posiciones por formato en el perfil del equipo.
+- Carga real de F9 y F11.
 
 ## Cómo reproducirlo
 
