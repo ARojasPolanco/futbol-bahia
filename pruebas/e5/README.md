@@ -1,7 +1,7 @@
 # E5.1 y E5.2 — Reportes, sanciones, notificaciones y auditoría
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** reportes con evidencia, derecho a respuesta, notificaciones in-app, resolución administrativa, auditoría, guardado local de imágenes, sanciones, bloqueo por sanción activa, apelaciones, email solo para sanciones y panel de administración con métricas, usuarios y equipos.
+**Alcance:** reportes con evidencia, derecho a respuesta, notificaciones in-app, resolución administrativa, auditoría, guardado local de imágenes, sanciones, bloqueo por sanción activa en partidos e invitaciones, apelaciones, email solo para sanciones y panel de administración con métricas, usuarios y equipos.
 
 ## Tests de componente y unidad
 
@@ -106,6 +106,19 @@ Entorno local:
 4. Se cambió **Deportivo Tercero** a archivado y después a incompleto.
 5. Cada cambio quedó auditado como `team.status_changed`.
 
+### 7. Suspensión en invitaciones
+
+1. Se aplicó una **suspensión** a un jugador sin equipo.
+2. Se generó un link de registro para Bahía FC.
+3. El jugador suspendido abrió el link e intentó unirse.
+4. El sistema respondió: **“Tenés una suspensión activa y no podés unirte a un equipo.”**
+5. La misma validación bloquea:
+   - Invitar jugadores a un equipo.
+   - Invitar jugadores libres a un partido.
+   - Aceptar invitaciones de equipo.
+   - Aceptar invitaciones de jugador libre.
+   - Aparecer en alineaciones.
+
 ## Capturas
 
 ### 1. Avatar de perfil de 5 cm
@@ -160,8 +173,11 @@ Entorno local:
 
 ![Admin equipos](13-admin-equipos.jpeg)
 
+### 14. Suspensión al aceptar una invitación
+
+![Invitación suspendida](14-invitacion-suspendida.jpeg)
+
 ## Pendientes de E5
 
-- Extender la suspensión a todos los flujos de invitación de jugadores.
 - Probar el envío real de email con credenciales de Resend.
 - Probar Cloudinary con credenciales.
