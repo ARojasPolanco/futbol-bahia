@@ -1,10 +1,13 @@
 import { and, asc, desc, eq, lt } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import {
   matchEvents,
+  matchPlayers,
   matchResults,
   matches,
   pointEntries,
+  resultVersions,
   seasonAwards,
   seasons,
   teams,
@@ -41,6 +44,25 @@ export async function getMatchResult(matchId: string) {
   return result ?? null;
 }
 
+async function getNextResultVersion(matchId: string) {
+  const [last] = await db
+    .select({ version: resultVersions.version })
+    .from(resultVersions)
+    .where(eq(resultVersions.matchId, matchId))
+    .orderBy(desc(resultVersions.version))
+    .limit(1);
+
+  return (last?.version ?? 0) + 1;
+}
+
+export async function getResultVersions(matchId: string) {
+  return db
+    .select()
+    .from(resultVersions)
+    .where(eq(resultVersions.matchId, matchId))
+    .orderBy(asc(resultVersions.version));
+}
+
 export async function confirmResultById(resultId: string) {
   const [row] = await db
     .select({
@@ -58,6 +80,7 @@ export async function confirmResultById(resultId: string) {
 
   const { result, match } = row;
   const points = getResultPoints(result.homeScore, result.awayScore);
+  const version = await getNextResultVersion(match.id);
 
   await db.transaction(async (tx) => {
     await tx
@@ -68,6 +91,16 @@ export async function confirmResultById(resultId: string) {
         updatedAt: new Date(),
       })
       .where(eq(matchResults.id, result.id));
+
+    await tx.insert(resultVersions).values({
+      matchId: match.id,
+      version,
+      homeScore: result.homeScore,
+      awayScore: result.awayScore,
+      status: "confirmed",
+      reason: null,
+      changedBy: null,
+    });
 
     await tx
       .update(matches)
@@ -356,6 +389,7 @@ export async function resolveDisputedResult(input: {
   const homeScore = isAnnulled ? result.homeScore : input.homeScore;
   const awayScore = isAnnulled ? result.awayScore : input.awayScore;
   const now = new Date();
+  const version = await getNextResultVersion(match.id);
 
   await db.transaction(async (tx) => {
     await tx
@@ -372,6 +406,21 @@ export async function resolveDisputedResult(input: {
         updatedAt: now,
       })
       .where(eq(matchResults.id, result.id));
+
+    await tx.insert(resultVersions).values({
+      matchId: match.id,
+      version,
+      homeScore,
+      awayScore,
+      status:
+        input.resolution === "upheld"
+          ? "confirmed"
+          : input.resolution === "corrected"
+            ? "corrected"
+            : "annulled",
+      reason: input.note,
+      changedBy: input.adminId,
+    });
 
     await tx.delete(pointEntries).where(eq(pointEntries.matchId, match.id));
 
@@ -423,4 +472,185 @@ export async function resolveDisputedResult(input: {
   });
 
   return true;
+}
+
+export async function correctValidatedResult(input: {
+  resultId: string;
+  homeScore: number;
+  awayScore: number;
+  reason: string;
+  adminId: string;
+}) {
+  const [row] = await db
+    .select({
+      result: matchResults,
+      match: matches,
+    })
+    .from(matchResults)
+    .innerJoin(matches, eq(matchResults.matchId, matches.id))
+    .where(eq(matchResults.id, input.resultId))
+    .limit(1);
+
+  if (
+    !row ||
+    row.result.status !== "confirmed" ||
+    row.match.status !== "validated"
+  ) {
+    return false;
+  }
+
+  const { match } = row;
+  const version = await getNextResultVersion(match.id);
+  const now = new Date();
+
+  await db.transaction(async (tx) => {
+    await tx.insert(resultVersions).values({
+      matchId: match.id,
+      version,
+      homeScore: input.homeScore,
+      awayScore: input.awayScore,
+      status: "corrected",
+      reason: input.reason,
+      changedBy: input.adminId,
+    });
+
+    await tx
+      .update(matchResults)
+      .set({
+        homeScore: input.homeScore,
+        awayScore: input.awayScore,
+        updatedAt: now,
+      })
+      .where(eq(matchResults.id, row.result.id));
+
+    await tx.delete(pointEntries).where(eq(pointEntries.matchId, match.id));
+    await tx.delete(matchEvents).where(eq(matchEvents.matchId, match.id));
+
+    if (match.isOfficial && match.seasonId && match.opponentTeamId) {
+      const points = getResultPoints(input.homeScore, input.awayScore);
+
+      await tx.insert(pointEntries).values([
+        {
+          seasonId: match.seasonId,
+          matchId: match.id,
+          teamId: match.creatorTeamId,
+          format: match.format,
+          type: "match",
+          points: points.home,
+          goalsFor: input.homeScore,
+          goalsAgainst: input.awayScore,
+          status: "active",
+        },
+        {
+          seasonId: match.seasonId,
+          matchId: match.id,
+          teamId: match.opponentTeamId,
+          format: match.format,
+          type: "match",
+          points: points.away,
+          goalsFor: input.awayScore,
+          goalsAgainst: input.homeScore,
+          status: "active",
+        },
+      ]);
+    }
+
+    await tx
+      .update(matches)
+      .set({ updatedAt: now })
+      .where(eq(matches.id, match.id));
+  });
+
+  return true;
+}
+
+export async function getPlayerSeasonStats(userId: string) {
+  const season = await getActiveSeason();
+
+  if (!season) {
+    return null;
+  }
+
+  const playedRows = await db
+    .select({ matchId: matchPlayers.matchId })
+    .from(matchPlayers)
+    .innerJoin(matches, eq(matchPlayers.matchId, matches.id))
+    .where(
+      and(
+        eq(matchPlayers.userId, userId),
+        eq(matches.seasonId, season.id),
+        eq(matches.status, "validated"),
+        eq(matches.isOfficial, true),
+      ),
+    );
+  const goalRows = await db
+    .select({ id: matchEvents.id })
+    .from(matchEvents)
+    .innerJoin(matches, eq(matchEvents.matchId, matches.id))
+    .where(
+      and(
+        eq(matchEvents.playerId, userId),
+        eq(matchEvents.type, "goal"),
+        eq(matches.seasonId, season.id),
+        eq(matches.status, "validated"),
+        eq(matches.isOfficial, true),
+      ),
+    );
+  const creatorTeams = alias(teams, "stats_creator_teams");
+  const opponentTeams = alias(teams, "stats_opponent_teams");
+  const historyRows = await db
+    .select({
+      matchId: matchPlayers.matchId,
+      teamId: matchPlayers.teamId,
+      scheduledAt: matches.scheduledAt,
+      format: matches.format,
+      creatorTeamId: matches.creatorTeamId,
+      creatorName: creatorTeams.name,
+      creatorSlug: creatorTeams.slug,
+      opponentName: opponentTeams.name,
+      opponentSlug: opponentTeams.slug,
+      homeScore: matchResults.homeScore,
+      awayScore: matchResults.awayScore,
+    })
+    .from(matchPlayers)
+    .innerJoin(matches, eq(matchPlayers.matchId, matches.id))
+    .innerJoin(creatorTeams, eq(matches.creatorTeamId, creatorTeams.id))
+    .leftJoin(opponentTeams, eq(matches.opponentTeamId, opponentTeams.id))
+    .innerJoin(matchResults, eq(matchResults.matchId, matches.id))
+    .where(
+      and(
+        eq(matchPlayers.userId, userId),
+        eq(matches.seasonId, season.id),
+        eq(matches.status, "validated"),
+        eq(matches.isOfficial, true),
+      ),
+    )
+    .orderBy(desc(matches.scheduledAt))
+    .limit(6);
+
+  const played = playedRows.length;
+  const goals = goalRows.length;
+
+  return {
+    seasonId: season.id,
+    seasonName: season.name,
+    played,
+    goals,
+    average: played > 0 ? Math.round((goals / played) * 100) / 100 : 0,
+    history: historyRows.map((row) => {
+      const isCreator = row.teamId === row.creatorTeamId;
+
+      return {
+        matchId: row.matchId,
+        scheduledAt: row.scheduledAt,
+        format: row.format,
+        opponentName: isCreator
+          ? row.opponentName ?? "Rival"
+          : row.creatorName,
+        opponentSlug: isCreator ? row.opponentSlug : row.creatorSlug,
+        teamScore: isCreator ? row.homeScore : row.awayScore,
+        opponentScore: isCreator ? row.awayScore : row.homeScore,
+      };
+    }),
+  };
 }

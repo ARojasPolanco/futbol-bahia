@@ -62,6 +62,7 @@ export default async function AdminDisputesPage({
           <Link href="/admin/canchas">Canchas</Link>
           <Link href="/admin/temporada">Temporada</Link>
           <Link href="/admin/disputas">Disputas</Link>
+          <Link href="/admin/resultados">Resultados</Link>
         </nav>
       </header>
 

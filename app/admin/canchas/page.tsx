@@ -35,6 +35,7 @@ export default async function AdminVenuesPage() {
           <Link href="/partidos">Partidos</Link>
           <Link href="/admin/temporada">Temporada</Link>
           <Link href="/admin/disputas">Disputas</Link>
+          <Link href="/admin/resultados">Resultados</Link>
           <Link href="/cuenta">Mi cuenta</Link>
         </nav>
       </header>

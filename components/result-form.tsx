@@ -74,20 +74,29 @@ export function ResultForm({
       <fieldset className="fieldset">
         <legend>Goleadores de {homeTeamName}</legend>
         <p className="hint">
-          Opcional. Dejá 0 si no sabés quién hizo los goles.
+          Marcá quién jugó y cargá sus goles. Dejá 0 si no sabés quién hizo los
+          goles.
         </p>
         <div className="goal-grid">
           {homePlayers.map((player) => (
-            <label key={player.id} className="goal-row">
-              <span>{player.name}</span>
+            <div key={player.id} className="goal-row">
+              <label className="goal-player">
+                <input
+                  type="checkbox"
+                  name={`homePlayed:${player.id}`}
+                  defaultChecked
+                />
+                <span>{player.name}</span>
+              </label>
               <input
                 type="number"
                 name={`homeGoal:${player.id}`}
+                aria-label={`Goles de ${player.name}`}
                 min={0}
                 max={99}
                 defaultValue={0}
               />
-            </label>
+            </div>
           ))}
         </div>
         <label className="goal-row own-goal">
@@ -104,18 +113,30 @@ export function ResultForm({
 
       <fieldset className="fieldset">
         <legend>Goleadores de {awayTeamName}</legend>
+        <p className="hint">
+          Marcá quién jugó y cargá sus goles. Dejá 0 si no sabés quién hizo los
+          goles.
+        </p>
         <div className="goal-grid">
           {awayPlayers.map((player) => (
-            <label key={player.id} className="goal-row">
-              <span>{player.name}</span>
+            <div key={player.id} className="goal-row">
+              <label className="goal-player">
+                <input
+                  type="checkbox"
+                  name={`awayPlayed:${player.id}`}
+                  defaultChecked
+                />
+                <span>{player.name}</span>
+              </label>
               <input
                 type="number"
                 name={`awayGoal:${player.id}`}
+                aria-label={`Goles de ${player.name}`}
                 min={0}
                 max={99}
                 defaultValue={0}
               />
-            </label>
+            </div>
           ))}
         </div>
         <label className="goal-row own-goal">

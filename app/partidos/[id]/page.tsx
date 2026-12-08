@@ -44,7 +44,8 @@ import {
 } from "../actions";
 import { RESULT_STATUS_LABELS } from "@/lib/result";
 import { DISPUTE_RESOLUTION_LABELS } from "@/lib/result";
-import { getMatchResult } from "@/lib/results-service";
+import { RESULT_VERSION_LABELS } from "@/lib/result";
+import { getMatchResult, getResultVersions } from "@/lib/results-service";
 import { isCloudinaryConfigured } from "@/lib/cloudinary";
 
 type MatchPageProps = {
@@ -114,6 +115,9 @@ export default async function MatchPage({
     .where(eq(matchGuests.matchId, match.id));
 
   const result = await getMatchResult(match.id);
+  const resultHistory = result
+    ? await getResultVersions(match.id)
+    : [];
 
   const directInvites = await db
     .select({
@@ -413,6 +417,26 @@ export default async function MatchPage({
                   result.resolution}
                 {result.resolutionNote ? ` · ${result.resolutionNote}` : ""}
               </p>
+            ) : null}
+
+            {resultHistory.length > 0 ? (
+              <div className="version-list">
+                <p className="eyebrow">Historial de versiones</p>
+                <ul>
+                  {resultHistory.map((version) => (
+                    <li key={version.id}>
+                      <strong>v{version.version}</strong> ·{" "}
+                      {version.homeScore} - {version.awayScore} ·{" "}
+                      {RESULT_VERSION_LABELS[version.status] ?? version.status}
+                      {version.reason ? ` · ${version.reason}` : ""}
+                      <span className="muted">
+                        {" "}
+                        · {version.createdAt.toLocaleDateString("es-AR")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
           </>
         ) : canSubmitResult ? (

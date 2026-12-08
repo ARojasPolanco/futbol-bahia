@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { getPlayerSeasonStats } from "@/lib/results-service";
 import { normalizeUsername } from "@/lib/username";
 
 type PlayerPageProps = {
@@ -24,6 +25,7 @@ export default async function PlayerPage({ params }: PlayerPageProps) {
   }
 
   const avatarUrl = user.profilePhotoUrl ?? user.image;
+  const stats = await getPlayerSeasonStats(user.id);
 
   return (
     <main className="shell narrow">
@@ -85,6 +87,61 @@ export default async function PlayerPage({ params }: PlayerPageProps) {
           ) : null}
         </dl>
       </section>
+
+      {stats ? (
+        <section className="panel">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">{stats.seasonName}</p>
+              <h2>Estadísticas</h2>
+            </div>
+          </div>
+
+          <div className="stat-grid">
+            <div className="stat-card">
+              <strong>{stats.played}</strong>
+              <span>Partidos jugados</span>
+            </div>
+            <div className="stat-card">
+              <strong>{stats.goals}</strong>
+              <span>Goles</span>
+            </div>
+            <div className="stat-card">
+              <strong>{stats.average.toLocaleString("es-AR")}</strong>
+              <span>Goles por partido</span>
+            </div>
+          </div>
+
+          <p className="eyebrow">Últimos partidos</p>
+          {stats.history.length === 0 ? (
+            <p className="muted">
+              Todavía no hay partidos oficiales validados en esta temporada.
+            </p>
+          ) : (
+            <div className="roster-list">
+              {stats.history.map((item) => (
+                <div key={item.matchId} className="roster-row">
+                  <div>
+                    <strong>
+                      vs{" "}
+                      <Link href={`/equipos/${item.opponentSlug}`}>
+                        {item.opponentName}
+                      </Link>
+                    </strong>
+                    <span>
+                      {item.format} ·{" "}
+                      {item.scheduledAt.toLocaleDateString("es-AR")}
+                    </span>
+                  </div>
+                  <span className="role-pill">
+                    {item.teamScore} - {item.opponentScore}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
     </main>
   );
 }

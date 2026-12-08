@@ -13,6 +13,12 @@ export const DISPUTE_RESOLUTION_LABELS: Record<string, string> = {
 
 export type DisputeResolution = "upheld" | "corrected" | "annulled";
 
+export const RESULT_VERSION_LABELS: Record<string, string> = {
+  confirmed: "Confirmado",
+  corrected: "Corregido",
+  annulled: "Anulado",
+};
+
 export const AUTO_CONFIRM_HOURS = 48;
 
 export const MIN_AWARD_MATCHES = 5;

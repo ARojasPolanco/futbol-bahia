@@ -11,6 +11,7 @@ import {
   matchGuests,
   matchInvites,
   matchPlayerInvites,
+  matchPlayers,
   matchResults,
   matches,
   teamFormats,
@@ -1252,6 +1253,8 @@ export async function submitResult(
     return { error: "El partido todavía no tiene rival." };
   }
 
+  const opponentTeamId = match.opponentTeamId;
+
   if (match.scheduledAt > new Date()) {
     return { error: "El partido todavía no se jugó." };
   }
@@ -1283,12 +1286,25 @@ export async function submitResult(
 
   const homeGoals = new Map<string, number>();
   const awayGoals = new Map<string, number>();
+  const homePlayed = new Set<string>();
+  const awayPlayed = new Set<string>();
 
   for (const [key, rawValue] of formData.entries()) {
-    if (
-      typeof rawValue !== "string" ||
-      (!key.startsWith("homeGoal:") && !key.startsWith("awayGoal:"))
-    ) {
+    if (typeof rawValue !== "string") {
+      continue;
+    }
+
+    if (key.startsWith("homePlayed:") || key.startsWith("awayPlayed:")) {
+      if (rawValue === "on") {
+        const playerId = key.slice(key.indexOf(":") + 1);
+        (key.startsWith("homePlayed:") ? homePlayed : awayPlayed).add(
+          playerId,
+        );
+      }
+      continue;
+    }
+
+    if (!key.startsWith("homeGoal:") && !key.startsWith("awayGoal:")) {
       continue;
     }
 
@@ -1323,9 +1339,17 @@ export async function submitResult(
     return { error: "Los autogoles deben ser enteros entre 0 y 99." };
   }
 
+  for (const playerId of homeGoals.keys()) {
+    homePlayed.add(playerId);
+  }
+
+  for (const playerId of awayGoals.keys()) {
+    awayPlayed.add(playerId);
+  }
+
   const selectedPlayerIds = [
-    ...homeGoals.keys(),
-    ...awayGoals.keys(),
+    ...homePlayed,
+    ...awayPlayed,
   ];
 
   if (selectedPlayerIds.length > 0) {
@@ -1345,18 +1369,18 @@ export async function submitResult(
       memberships.map((row) => [row.userId, row.teamId]),
     );
 
-    for (const playerId of homeGoals.keys()) {
+    for (const playerId of homePlayed) {
       if (teamByPlayer.get(playerId) !== match.creatorTeamId) {
         return {
-          error: "Uno de los goleadores no pertenece al equipo local.",
+          error: "Uno de los jugadores no pertenece al equipo local.",
         };
       }
     }
 
-    for (const playerId of awayGoals.keys()) {
-      if (teamByPlayer.get(playerId) !== match.opponentTeamId) {
+    for (const playerId of awayPlayed) {
+      if (teamByPlayer.get(playerId) !== opponentTeamId) {
         return {
-          error: "Uno de los goleadores no pertenece al equipo visitante.",
+          error: "Uno de los jugadores no pertenece al equipo visitante.",
         };
       }
     }
@@ -1385,7 +1409,7 @@ export async function submitResult(
     for (let index = 0; index < goals; index += 1) {
       goalEvents.push({
         matchId: match.id,
-        teamId: match.opponentTeamId,
+        teamId: opponentTeamId,
         playerId,
         type: "goal",
       });
@@ -1395,7 +1419,7 @@ export async function submitResult(
   for (let index = 0; index < homeOwnGoals; index += 1) {
     goalEvents.push({
       matchId: match.id,
-      teamId: match.opponentTeamId,
+      teamId: opponentTeamId,
       playerId: null,
       type: "own_goal",
     });
@@ -1412,7 +1436,7 @@ export async function submitResult(
 
   const attributionError = validateGoalAttribution(
     match.creatorTeamId,
-    match.opponentTeamId,
+    opponentTeamId,
     homeScore,
     awayScore,
     goalEvents,
@@ -1421,6 +1445,19 @@ export async function submitResult(
   if (attributionError) {
     return { error: attributionError };
   }
+
+  const playedRows = [
+    ...Array.from(homePlayed).map((playerId) => ({
+      matchId: match.id,
+      teamId: match.creatorTeamId,
+      userId: playerId,
+    })),
+    ...Array.from(awayPlayed).map((playerId) => ({
+      matchId: match.id,
+      teamId: opponentTeamId,
+      userId: playerId,
+    })),
+  ];
 
   await db.transaction(async (tx) => {
     await tx.insert(matchResults).values({
@@ -1431,6 +1468,13 @@ export async function submitResult(
       awayScore: Math.round(awayScore),
       status: "pending",
     });
+
+    if (playedRows.length > 0) {
+      await tx
+        .insert(matchPlayers)
+        .values(playedRows)
+        .onConflictDoNothing();
+    }
 
     if (goalEvents.length > 0) {
       await tx.insert(matchEvents).values(goalEvents);

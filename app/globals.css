@@ -554,6 +554,17 @@ input[type="file"] {
   text-align: center;
 }
 
+.goal-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.goal-player input {
+  width: auto;
+}
+
 .goal-row.own-goal {
   padding-top: 10px;
   border-top: 1px solid var(--border);
@@ -714,6 +725,45 @@ tbody tr:hover {
 .format-position-row span:last-child {
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+.stat-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin: 12px 0 24px;
+}
+
+.stat-card {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.stat-card strong {
+  font-size: 1.8rem;
+}
+
+.stat-card span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.version-list {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.version-list ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .team-header {
