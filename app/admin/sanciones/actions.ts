@@ -93,6 +93,7 @@ export async function createSanctionAction(formData: FormData) {
       title: "Recibiste una sanción",
       body: reason,
       link: "/sanciones",
+      email: true,
     });
   }
 
@@ -103,6 +104,7 @@ export async function createSanctionAction(formData: FormData) {
       title: "Sancionaron a tu equipo",
       body: reason,
       link: "/sanciones",
+      email: true,
     });
   }
 
@@ -154,6 +156,7 @@ export async function revokeSanctionAction(formData: FormData) {
       title: "Se revocó una sanción",
       body: "La sanción dejó de estar activa.",
       link: "/sanciones",
+      email: true,
     });
   }
 
@@ -164,6 +167,7 @@ export async function revokeSanctionAction(formData: FormData) {
       title: "Se revocó una sanción al equipo",
       body: "La sanción dejó de estar activa.",
       link: "/sanciones",
+      email: true,
     });
   }
 
@@ -222,6 +226,36 @@ export async function resolveAppealAction(formData: FormData) {
     body: note,
     link: "/sanciones",
   });
+
+  if (status === "accepted") {
+    const [sanction] = await db
+      .select()
+      .from(sanctions)
+      .where(eq(sanctions.id, resolved.sanctionId))
+      .limit(1);
+
+    if (sanction?.targetUserId) {
+      await notifyUser({
+        userId: sanction.targetUserId,
+        type: "sanction",
+        title: "Se revocó una sanción",
+        body: "La apelación fue aceptada y la sanción quedó sin efecto.",
+        link: "/sanciones",
+        email: true,
+      });
+    }
+
+    if (sanction?.targetTeamId) {
+      await notifyTeamCaptains({
+        teamId: sanction.targetTeamId,
+        type: "sanction",
+        title: "Se revocó una sanción al equipo",
+        body: "La apelación fue aceptada y la sanción quedó sin efecto.",
+        link: "/sanciones",
+        email: true,
+      });
+    }
+  }
 
   revalidatePath("/admin/sanciones");
   revalidatePath("/sanciones");

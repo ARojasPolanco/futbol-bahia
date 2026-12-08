@@ -11,6 +11,7 @@ import {
   teams,
   users,
 } from "@/db/schema";
+import { buildNotificationEmail, sendEmail } from "@/lib/email";
 
 export async function recordAudit(input: {
   actorUserId: string | null;
@@ -34,14 +35,52 @@ export async function notifyUser(input: {
   title: string;
   body: string;
   link?: string | null;
+  email?: boolean;
 }) {
-  await db.insert(notifications).values({
-    userId: input.userId,
-    type: input.type,
+  const [notification] = await db
+    .insert(notifications)
+    .values({
+      userId: input.userId,
+      type: input.type,
+      title: input.title,
+      body: input.body,
+      link: input.link ?? null,
+    })
+    .returning({ id: notifications.id });
+
+  if (!input.email) {
+    return;
+  }
+
+  const [user] = await db
+    .select({ email: users.email })
+    .from(users)
+    .where(eq(users.id, input.userId))
+    .limit(1);
+
+  if (!user) {
+    return;
+  }
+
+  const content = buildNotificationEmail({
     title: input.title,
     body: input.body,
-    link: input.link ?? null,
+    link: input.link,
   });
+  const status = await sendEmail({
+    to: user.email,
+    subject: content.subject,
+    text: content.text,
+    html: content.html,
+  });
+
+  await db
+    .update(notifications)
+    .set({
+      emailStatus: status,
+      emailSentAt: status === "sent" ? new Date() : null,
+    })
+    .where(eq(notifications.id, notification.id));
 }
 
 export async function notifyTeamCaptains(input: {
@@ -50,6 +89,7 @@ export async function notifyTeamCaptains(input: {
   title: string;
   body: string;
   link?: string | null;
+  email?: boolean;
 }) {
   const captains = await db
     .select({ userId: teamMemberships.userId })

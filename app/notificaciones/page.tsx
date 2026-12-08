@@ -59,6 +59,16 @@ export default async function NotificationsPage() {
                   <span>
                     {notification.createdAt.toLocaleString("es-AR")}
                   </span>
+                  {notification.emailStatus ? (
+                    <span>
+                      Email:{" "}
+                      {notification.emailStatus === "sent"
+                        ? "enviado"
+                        : notification.emailStatus === "not_configured"
+                          ? "sin configurar"
+                          : "falló"}
+                    </span>
+                  ) : null}
                 </div>
                 {notification.link ? (
                   <Link className="button tiny" href={notification.link}>
