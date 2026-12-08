@@ -214,7 +214,7 @@ Que un capitán cree su equipo, arme el plantel e incorpore jugadores existentes
 
 ## 6. Etapa 3 — Canchas y partidos (2 semanas)
 
-**Estado:** E3.1 implementado: perfiles de canchas, creación de partidos, listado abierto, postulaciones, aceptar/rechazar, confirmación y guests. Pendiente E3.2: invitación directa a un equipo, jugadores libres, reprogramación y advertencia de duplicados con más cobertura.
+**Estado:** E3.2 implementado: perfiles de canchas, partidos abiertos, postulaciones, invitación directa a equipos, jugadores libres, guests, reprogramación, conflictos de horario y estado oficial/amistoso. Pendiente: prueba manual de duplicado de cancha/horario, notificaciones, historial de reprogramaciones y aprobación explícita del rival.
 
 ### Objetivo
 
