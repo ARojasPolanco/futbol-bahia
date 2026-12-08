@@ -8,12 +8,13 @@
 - `tests/lib/result.test.ts`: puntos, validación de marcador, auto-confirmación y cálculo/orden de tabla.
 - `tests/components/result-form.test.tsx`: formulario de resultado.
 - `tests/components/season-form.test.tsx`: formulario de temporada.
+- `tests/components/podium-badge.test.tsx`: copas de oro, plata y bronce con número.
 - Tests anteriores de canchas, partidos, equipos, perfil y auth.
 
 Resultado:
 
-- **20 archivos de test**
-- **52 tests pasaron**
+- **21 archivos de test**
+- **55 tests pasaron**
 
 Salida completa: [`component-tests.txt`](component-tests.txt)  
 Typecheck: [`typecheck.txt`](typecheck.txt)  
@@ -62,6 +63,20 @@ Esto es preparación de datos de prueba, no un flujo de producto.
 4. Atlético Prueba quedó 2.º con 0 puntos, 1 GF y 3 GC.
 5. No se mostró insignia de podio porque ningún equipo llegó a 5 partidos.
 
+### Insignias de podio
+
+Para probar las copas se agregaron datos de prueba con tres equipos y al menos 5 partidos cada uno:
+
+1. **Bahía FC**: 1.º, 5 partidos, 15 puntos.
+2. **Atlético Prueba**: 2.º, 10 partidos, 9 puntos.
+3. **Deportivo Tercero**: 3.º, 5 partidos, 6 puntos.
+
+La tabla mostró:
+
+- Copa de oro con el número 1.
+- Copa de plata con el número 2.
+- Copa de bronce con el número 3.
+
 ## Capturas
 
 ### 1. Temporada creada
@@ -84,6 +99,10 @@ Esto es preparación de datos de prueba, no un flujo de producto.
 
 ![Tabla](05-tabla-posiciones.jpeg)
 
+### 6. Copas de podio
+
+![Copas de podio](06-copas-podio.jpeg)
+
 ## Pendientes de E4
 
 - Resolución de disputas por soporte.
@@ -93,7 +112,6 @@ Esto es preparación de datos de prueba, no un flujo de producto.
 - Final de desempate para el 1.º puesto.
 - Prueba manual de auto-confirmación a las 48 horas.
 - Prueba manual de disputa de resultado.
-- Insignias de podio con 5 partidos jugados.
 
 ## Cómo reproducirlo
 
