@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { auth } from "@/auth";
+import { PodiumBadge } from "@/components/podium-badge";
 import { isAdmin } from "@/lib/admin";
 import {
   autoConfirmPendingResults,
@@ -8,8 +9,6 @@ import {
 } from "@/lib/results-service";
 
 export const dynamic = "force-dynamic";
-
-const PODIUM_LABELS = ["1.º", "2.º", "3.º"];
 
 export default async function StandingsPage() {
   await autoConfirmPendingResults();
@@ -92,14 +91,19 @@ export default async function StandingsPage() {
 
                   return (
                     <tr key={row.teamId}>
-                      <td>{showBadge ? PODIUM_LABELS[index] : index + 1}</td>
+                      <td>
+                        {showBadge ? (
+                          <PodiumBadge
+                            position={(index + 1) as 1 | 2 | 3}
+                          />
+                        ) : (
+                          index + 1
+                        )}
+                      </td>
                       <td>
                         <Link href={`/equipos/${row.teamSlug}`}>
                           {row.teamName}
                         </Link>
-                        {showBadge ? (
-                          <span className="table-badge">Top 3</span>
-                        ) : null}
                       </td>
                       <td>{row.played}</td>
                       <td>{row.won}</td>
