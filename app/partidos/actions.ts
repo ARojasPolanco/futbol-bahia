@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, ne, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -8,12 +8,19 @@ import { db } from "@/db";
 import {
   matchApplications,
   matchGuests,
+  matchInvites,
+  matchPlayerInvites,
   matches,
   teamMemberships,
   teams,
+  users,
   venues,
 } from "@/db/schema";
-import { isWithinMatchCutoff, validateMatchInput } from "@/lib/match";
+import {
+  isSameDay,
+  isWithinMatchCutoff,
+  validateMatchInput,
+} from "@/lib/match";
 
 export type MatchFormState = {
   error: string;
@@ -26,6 +33,21 @@ export type ApplicationState = {
 };
 
 export type GuestState = {
+  error: string;
+  success?: string;
+};
+
+export type MatchInviteState = {
+  error: string;
+  success?: string;
+};
+
+export type FreeAgentInviteState = {
+  error: string;
+  success?: string;
+};
+
+export type RescheduleState = {
   error: string;
   success?: string;
 };
@@ -93,6 +115,73 @@ async function hasVenueConflict(
 
     return newStart < existingEnd && newEnd > existingStart;
   });
+}
+
+async function hasTeamConflict(
+  teamId: string,
+  scheduledAt: Date,
+  durationMinutes: number,
+  excludeMatchId?: string,
+) {
+  const candidates = await db
+    .select()
+    .from(matches)
+    .where(
+      and(
+        ne(matches.status, "cancelled"),
+        or(
+          eq(matches.creatorTeamId, teamId),
+          eq(matches.opponentTeamId, teamId),
+        ),
+        ...(excludeMatchId ? [ne(matches.id, excludeMatchId)] : []),
+      ),
+    );
+
+  return candidates.some((match) => {
+    const existingStart = match.scheduledAt.getTime();
+    const existingEnd = existingStart + match.durationMinutes * 60 * 1000;
+    const newStart = scheduledAt.getTime();
+    const newEnd = newStart + durationMinutes * 60 * 1000;
+
+    return newStart < existingEnd && newEnd > existingStart;
+  });
+}
+
+async function areBothTeamsActive(teamAId: string, teamBId: string) {
+  const rows = await db
+    .select()
+    .from(teams)
+    .where(or(eq(teams.id, teamAId), eq(teams.id, teamBId)));
+
+  return (
+    rows.length === 2 &&
+    rows.every((team) => team.status === "active")
+  );
+}
+
+async function getOperatorTeamForMatch(
+  match: typeof matches.$inferSelect,
+  userId: string,
+) {
+  const candidates = [
+    match.creatorTeamId,
+    match.opponentTeamId,
+  ].filter(Boolean) as string[];
+
+  for (const teamId of candidates) {
+    const operator = await getMatchOperator(teamId, userId);
+
+    if (operator) {
+      return teamId;
+    }
+  }
+
+  return null;
+}
+
+async function isFreeAgent(userId: string) {
+  const membership = await getActiveMembership(userId);
+  return !membership;
 }
 
 export async function createMatch(
@@ -165,6 +254,12 @@ export async function createMatch(
 
   const scheduledAt = new Date(input.scheduledAt);
 
+  if (await hasTeamConflict(team.id, scheduledAt, 60)) {
+    return {
+      error: "Tu equipo ya tiene otro partido en ese horario.",
+    };
+  }
+
   const [match] = await db
     .insert(matches)
     .values({
@@ -181,6 +276,7 @@ export async function createMatch(
       gender: input.gender,
       visibility: "open",
       status: "published_open",
+      isOfficial: false,
       bookingDeclared: true,
       notes: input.notes || null,
     })
@@ -236,6 +332,17 @@ export async function applyToMatch(
 
   if (isWithinMatchCutoff(match.scheduledAt, 3)) {
     return { error: "El partido está a menos de 3 horas. Ya no se puede postular." };
+  }
+
+  if (
+    await hasTeamConflict(
+      membership.teamId,
+      match.scheduledAt,
+      match.durationMinutes,
+      match.id,
+    )
+  ) {
+    return { error: "Tu equipo ya tiene otro partido en ese horario." };
   }
 
   const [existing] = await db
@@ -301,12 +408,29 @@ export async function acceptApplication(formData: FormData) {
     redirect(`/partidos/${match.id}`);
   }
 
+  if (
+    await hasTeamConflict(
+      application.applicantTeamId,
+      match.scheduledAt,
+      match.durationMinutes,
+      match.id,
+    )
+  ) {
+    redirect(`/partidos/${match.id}?error=conflict`);
+  }
+
+  const isOfficial = await areBothTeamsActive(
+    match.creatorTeamId,
+    application.applicantTeamId,
+  );
+
   await db.transaction(async (tx) => {
     await tx
       .update(matches)
       .set({
         opponentTeamId: application.applicantTeamId,
         status: "confirmed",
+        isOfficial,
         updatedAt: new Date(),
       })
       .where(eq(matches.id, match.id));
@@ -324,6 +448,16 @@ export async function acceptApplication(formData: FormData) {
           eq(matchApplications.matchId, match.id),
           eq(matchApplications.status, "pending"),
           ne(matchApplications.id, application.id),
+        ),
+      );
+
+    await tx
+      .update(matchInvites)
+      .set({ status: "rejected", resolvedAt: new Date() })
+      .where(
+        and(
+          eq(matchInvites.matchId, match.id),
+          eq(matchInvites.status, "pending"),
         ),
       );
   });
@@ -470,4 +604,539 @@ export async function addGuest(
   revalidatePath(`/partidos/${match.id}`);
 
   return { error: "", success: "Invitado agregado." };
+}
+
+export async function sendMatchInvite(
+  _previousState: MatchInviteState,
+  formData: FormData,
+): Promise<MatchInviteState> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const matchId = String(formData.get("matchId") ?? "");
+  const invitedTeamId = String(formData.get("invitedTeamId") ?? "");
+  const [match] = await db
+    .select()
+    .from(matches)
+    .where(eq(matches.id, matchId))
+    .limit(1);
+
+  if (!match || match.status !== "published_open") {
+    return { error: "El partido no está buscando rival." };
+  }
+
+  const operator = await getMatchOperator(match.creatorTeamId, session.user.id);
+
+  if (!operator) {
+    return { error: "No tenés permisos para invitar equipos." };
+  }
+
+  if (!invitedTeamId || invitedTeamId === match.creatorTeamId) {
+    return { error: "Elegí un equipo válido." };
+  }
+
+  const [invitedTeam] = await db
+    .select()
+    .from(teams)
+    .where(eq(teams.id, invitedTeamId))
+    .limit(1);
+
+  if (!invitedTeam) {
+    return { error: "El equipo invitado no existe." };
+  }
+
+  if (invitedTeam.status !== "active" && invitedTeam.status !== "incomplete") {
+    return { error: "El equipo invitado no puede jugar en este momento." };
+  }
+
+  if (
+    await hasTeamConflict(
+      invitedTeam.id,
+      match.scheduledAt,
+      match.durationMinutes,
+      match.id,
+    )
+  ) {
+    return { error: "Ese equipo ya tiene otro partido en ese horario." };
+  }
+
+  const [existing] = await db
+    .select()
+    .from(matchInvites)
+    .where(
+      and(
+        eq(matchInvites.matchId, match.id),
+        eq(matchInvites.invitedTeamId, invitedTeam.id),
+      ),
+    )
+    .limit(1);
+
+  if (existing?.status === "pending") {
+    return { error: "Ese equipo ya tiene una invitación pendiente." };
+  }
+
+  if (existing) {
+    await db
+      .update(matchInvites)
+      .set({
+        status: "pending",
+        invitedByUserId: session.user.id,
+        resolvedAt: null,
+      })
+      .where(eq(matchInvites.id, existing.id));
+  } else {
+    await db.insert(matchInvites).values({
+      matchId: match.id,
+      invitedTeamId: invitedTeam.id,
+      invitedByUserId: session.user.id,
+      status: "pending",
+    });
+  }
+
+  revalidatePath(`/partidos/${match.id}`);
+  revalidatePath("/invitaciones");
+
+  return {
+    error: "",
+    success: `Invitación enviada a ${invitedTeam.name}.`,
+  };
+}
+
+export async function acceptMatchInvite(formData: FormData) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const inviteId = String(formData.get("inviteId") ?? "");
+  const [invite] = await db
+    .select()
+    .from(matchInvites)
+    .where(eq(matchInvites.id, inviteId))
+    .limit(1);
+
+  if (!invite || invite.status !== "pending") {
+    redirect("/invitaciones?error=invalid");
+  }
+
+  const [match] = await db
+    .select()
+    .from(matches)
+    .where(eq(matches.id, invite.matchId))
+    .limit(1);
+
+  if (!match || match.status !== "published_open") {
+    redirect("/invitaciones?error=invalid");
+  }
+
+  const operator = await getMatchOperator(
+    invite.invitedTeamId,
+    session.user.id,
+  );
+
+  if (!operator) {
+    redirect("/invitaciones?error=invalid");
+  }
+
+  if (isWithinMatchCutoff(match.scheduledAt, 3)) {
+    redirect("/invitaciones?error=cutoff");
+  }
+
+  if (
+    await hasTeamConflict(
+      invite.invitedTeamId,
+      match.scheduledAt,
+      match.durationMinutes,
+      match.id,
+    )
+  ) {
+    redirect("/invitaciones?error=conflict");
+  }
+
+  const isOfficial = await areBothTeamsActive(
+    match.creatorTeamId,
+    invite.invitedTeamId,
+  );
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(matches)
+      .set({
+        opponentTeamId: invite.invitedTeamId,
+        status: "confirmed",
+        isOfficial,
+        updatedAt: new Date(),
+      })
+      .where(eq(matches.id, match.id));
+
+    await tx
+      .update(matchInvites)
+      .set({ status: "accepted", resolvedAt: new Date() })
+      .where(eq(matchInvites.id, invite.id));
+
+    await tx
+      .update(matchInvites)
+      .set({ status: "rejected", resolvedAt: new Date() })
+      .where(
+        and(
+          eq(matchInvites.matchId, match.id),
+          eq(matchInvites.status, "pending"),
+          ne(matchInvites.id, invite.id),
+        ),
+      );
+
+    await tx
+      .update(matchApplications)
+      .set({ status: "rejected", resolvedAt: new Date() })
+      .where(
+        and(
+          eq(matchApplications.matchId, match.id),
+          eq(matchApplications.status, "pending"),
+        ),
+      );
+  });
+
+  revalidatePath(`/partidos/${match.id}`);
+  revalidatePath("/invitaciones");
+  redirect(`/partidos/${match.id}`);
+}
+
+export async function declineMatchInvite(formData: FormData) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const inviteId = String(formData.get("inviteId") ?? "");
+  const [invite] = await db
+    .select()
+    .from(matchInvites)
+    .where(eq(matchInvites.id, inviteId))
+    .limit(1);
+
+  if (!invite) {
+    redirect("/invitaciones");
+  }
+
+  const operator = await getMatchOperator(
+    invite.invitedTeamId,
+    session.user.id,
+  );
+
+  if (!operator) {
+    redirect("/invitaciones");
+  }
+
+  await db
+    .update(matchInvites)
+    .set({ status: "declined", resolvedAt: new Date() })
+    .where(eq(matchInvites.id, invite.id));
+
+  revalidatePath("/invitaciones");
+  redirect("/invitaciones");
+}
+
+export async function inviteFreeAgent(
+  _previousState: FreeAgentInviteState,
+  formData: FormData,
+): Promise<FreeAgentInviteState> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const matchId = String(formData.get("matchId") ?? "");
+  const userId = String(formData.get("userId") ?? "");
+  const [match] = await db
+    .select()
+    .from(matches)
+    .where(eq(matches.id, matchId))
+    .limit(1);
+
+  if (!match || match.status === "cancelled") {
+    return { error: "El partido no está disponible." };
+  }
+
+  if (isWithinMatchCutoff(match.scheduledAt, 3)) {
+    return { error: "Faltan menos de 3 horas para el partido." };
+  }
+
+  const teamId = await getOperatorTeamForMatch(match, session.user.id);
+
+  if (!teamId) {
+    return { error: "No tenés permisos para invitar jugadores." };
+  }
+
+  const [targetUser] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  if (!targetUser) {
+    return { error: "El jugador no existe." };
+  }
+
+  if (!(await isFreeAgent(targetUser.id))) {
+    return { error: "Ese jugador ya pertenece a un equipo." };
+  }
+
+  const [existing] = await db
+    .select()
+    .from(matchPlayerInvites)
+    .where(
+      and(
+        eq(matchPlayerInvites.matchId, match.id),
+        eq(matchPlayerInvites.userId, targetUser.id),
+      ),
+    )
+    .limit(1);
+
+  if (existing?.status === "pending") {
+    return { error: "Ya hay una invitación pendiente para ese jugador." };
+  }
+
+  if (existing) {
+    await db
+      .update(matchPlayerInvites)
+      .set({
+        teamId,
+        status: "pending",
+        invitedByUserId: session.user.id,
+        resolvedAt: null,
+      })
+      .where(eq(matchPlayerInvites.id, existing.id));
+  } else {
+    await db.insert(matchPlayerInvites).values({
+      matchId: match.id,
+      teamId,
+      userId: targetUser.id,
+      invitedByUserId: session.user.id,
+      status: "pending",
+    });
+  }
+
+  revalidatePath(`/partidos/${match.id}`);
+  revalidatePath("/invitaciones");
+
+  return {
+    error: "",
+    success: `Invitación enviada a @${targetUser.username}#${targetUser.hashtag ?? "FUTB"}.`,
+  };
+}
+
+export async function acceptFreeAgentInvite(formData: FormData) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const inviteId = String(formData.get("inviteId") ?? "");
+  const [invite] = await db
+    .select()
+    .from(matchPlayerInvites)
+    .where(eq(matchPlayerInvites.id, inviteId))
+    .limit(1);
+
+  if (
+    !invite ||
+    invite.status !== "pending" ||
+    invite.userId !== session.user.id
+  ) {
+    redirect("/invitaciones?error=invalid");
+  }
+
+  const [match] = await db
+    .select()
+    .from(matches)
+    .where(eq(matches.id, invite.matchId))
+    .limit(1);
+
+  if (!match || match.status === "cancelled") {
+    redirect("/invitaciones?error=invalid");
+  }
+
+  if (isWithinMatchCutoff(match.scheduledAt, 3)) {
+    redirect("/invitaciones?error=cutoff");
+  }
+
+  if (!(await isFreeAgent(session.user.id))) {
+    redirect("/invitaciones?error=not-free");
+  }
+
+  const accepted = await db
+    .select({
+      invite: matchPlayerInvites,
+      match: matches,
+    })
+    .from(matchPlayerInvites)
+    .innerJoin(matches, eq(matchPlayerInvites.matchId, matches.id))
+    .where(
+      and(
+        eq(matchPlayerInvites.userId, session.user.id),
+        eq(matchPlayerInvites.status, "accepted"),
+      ),
+    );
+
+  if (
+    accepted.some(
+      (item) =>
+        item.match.id !== match.id &&
+        isSameDay(item.match.scheduledAt, match.scheduledAt),
+    )
+  ) {
+    redirect("/invitaciones?error=same-day");
+  }
+
+  await db
+    .update(matchPlayerInvites)
+    .set({ status: "accepted", resolvedAt: new Date() })
+    .where(eq(matchPlayerInvites.id, invite.id));
+
+  revalidatePath("/invitaciones");
+  redirect("/invitaciones");
+}
+
+export async function declineFreeAgentInvite(formData: FormData) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const inviteId = String(formData.get("inviteId") ?? "");
+  const [invite] = await db
+    .select()
+    .from(matchPlayerInvites)
+    .where(eq(matchPlayerInvites.id, inviteId))
+    .limit(1);
+
+  if (!invite || invite.userId !== session.user.id) {
+    redirect("/invitaciones");
+  }
+
+  await db
+    .update(matchPlayerInvites)
+    .set({ status: "declined", resolvedAt: new Date() })
+    .where(eq(matchPlayerInvites.id, invite.id));
+
+  revalidatePath("/invitaciones");
+  redirect("/invitaciones");
+}
+
+export async function rescheduleMatch(
+  _previousState: RescheduleState,
+  formData: FormData,
+): Promise<RescheduleState> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/");
+  }
+
+  const matchId = String(formData.get("matchId") ?? "");
+  const [match] = await db
+    .select()
+    .from(matches)
+    .where(eq(matches.id, matchId))
+    .limit(1);
+
+  if (!match || match.status === "cancelled") {
+    return { error: "El partido no está disponible." };
+  }
+
+  const operatorTeamId = await getOperatorTeamForMatch(
+    match,
+    session.user.id,
+  );
+
+  if (!operatorTeamId) {
+    return { error: "No tenés permisos para reprogramar." };
+  }
+
+  if (isWithinMatchCutoff(match.scheduledAt, 3)) {
+    return { error: "Faltan menos de 3 horas para el partido." };
+  }
+
+  const scheduledAt = new Date(
+    String(formData.get("scheduledAt") ?? ""),
+  );
+
+  if (Number.isNaN(scheduledAt.getTime()) || scheduledAt <= new Date()) {
+    return { error: "Elegí una fecha y hora futuras." };
+  }
+
+  const venueId = String(formData.get("venueId") ?? "");
+  const [venue] = await db
+    .select()
+    .from(venues)
+    .where(and(eq(venues.id, venueId), eq(venues.status, "active")))
+    .limit(1);
+
+  if (!venue) {
+    return { error: "La cancha elegida no está disponible." };
+  }
+
+  if (match.status === "confirmed" && formData.get("opponentAgreed") !== "on") {
+    return {
+      error: "Para reprogramar un partido confirmado, el rival tiene que aceptar.",
+    };
+  }
+
+  if (
+    await hasVenueConflict(
+      venue.id,
+      scheduledAt,
+      match.durationMinutes,
+      match.id,
+    )
+  ) {
+    return { error: "Ya hay otro partido en esa cancha y horario." };
+  }
+
+  if (
+    await hasTeamConflict(
+      match.creatorTeamId,
+      scheduledAt,
+      match.durationMinutes,
+      match.id,
+    )
+  ) {
+    return { error: "El equipo local ya tiene otro partido en ese horario." };
+  }
+
+  if (
+    match.opponentTeamId &&
+    (await hasTeamConflict(
+      match.opponentTeamId,
+      scheduledAt,
+      match.durationMinutes,
+      match.id,
+    ))
+  ) {
+    return { error: "El equipo visitante ya tiene otro partido en ese horario." };
+  }
+
+  await db
+    .update(matches)
+    .set({
+      scheduledAt,
+      venueId: venue.id,
+      venueNameSnapshot: venue.name,
+      courtLabel: String(formData.get("courtLabel") ?? "").trim() || null,
+      updatedAt: new Date(),
+    })
+    .where(eq(matches.id, match.id));
+
+  revalidatePath(`/partidos/${match.id}`);
+  revalidatePath("/partidos");
+
+  return { error: "", success: "Partido reprogramado." };
 }

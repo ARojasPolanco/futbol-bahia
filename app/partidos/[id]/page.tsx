@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNotNull, ne, or } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
@@ -6,32 +6,48 @@ import { db } from "@/db";
 import {
   matchApplications,
   matchGuests,
+  matchInvites,
+  matchPlayerInvites,
   matches,
   teamMemberships,
   teams,
   users,
   venues,
 } from "@/db/schema";
+import { FreeAgentInviteForm } from "@/components/free-agent-invite-form";
 import { GuestForm } from "@/components/guest-form";
 import { MatchApplicationForm } from "@/components/match-application-form";
+import { MatchInviteForm } from "@/components/match-invite-form";
+import { RescheduleForm } from "@/components/reschedule-form";
 import {
   formatMatchDate,
   formatMatchPrice,
   isWithinMatchCutoff,
   MATCH_LEVEL_LABELS,
   MATCH_STATUS_LABELS,
+  toDateTimeLocal,
 } from "@/lib/match";
 import {
   acceptApplication,
   addGuest,
   applyToMatch,
   cancelMatch,
+  inviteFreeAgent,
   rejectApplication,
+  rescheduleMatch,
+  sendMatchInvite,
 } from "../actions";
 
 type MatchPageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ warning?: string }>;
+  searchParams: Promise<{ warning?: string; error?: string }>;
+};
+
+const ERROR_MESSAGES: Record<string, string> = {
+  conflict: "El equipo tiene otro partido en ese horario.",
+  cutoff: "El partido está a menos de 3 horas.",
+  "same-day": "El jugador ya tiene un partido aceptado ese día.",
+  "not-free": "El jugador ya no está libre.",
 };
 
 export const dynamic = "force-dynamic";
@@ -41,7 +57,7 @@ export default async function MatchPage({
   searchParams,
 }: MatchPageProps) {
   const { id } = await params;
-  const { warning } = await searchParams;
+  const { warning, error } = await searchParams;
 
   const [row] = await db
     .select({
@@ -87,6 +103,60 @@ export default async function MatchPage({
     .from(matchGuests)
     .where(eq(matchGuests.matchId, match.id));
 
+  const directInvites = await db
+    .select({
+      invite: matchInvites,
+      team: teams,
+    })
+    .from(matchInvites)
+    .innerJoin(teams, eq(matchInvites.invitedTeamId, teams.id))
+    .where(eq(matchInvites.matchId, match.id))
+    .orderBy(desc(matchInvites.createdAt));
+
+  const playerInvites = await db
+    .select({
+      invite: matchPlayerInvites,
+      user: users,
+    })
+    .from(matchPlayerInvites)
+    .innerJoin(users, eq(matchPlayerInvites.userId, users.id))
+    .where(eq(matchPlayerInvites.matchId, match.id))
+    .orderBy(desc(matchPlayerInvites.createdAt));
+
+  const venueOptions = await db
+    .select()
+    .from(venues)
+    .where(eq(venues.status, "active"));
+
+  const allUsers = await db
+    .select()
+    .from(users)
+    .where(isNotNull(users.username));
+  const activeMemberships = await db
+    .select({ userId: teamMemberships.userId })
+    .from(teamMemberships)
+    .where(eq(teamMemberships.status, "active"));
+  const memberIds = new Set(
+    activeMemberships.map((membership) => membership.userId),
+  );
+  const freeAgents = allUsers.filter((user) => !memberIds.has(user.id));
+
+  const availableTeams = (
+    await db
+      .select()
+      .from(teams)
+      .where(
+        or(
+          eq(teams.status, "active"),
+          eq(teams.status, "incomplete"),
+        ),
+      )
+  ).filter(
+    (team) =>
+      team.id !== creatorTeam.id &&
+      team.id !== opponentTeam?.id,
+  );
+
   const session = await auth();
   const [membership] = session?.user
     ? await db
@@ -101,11 +171,16 @@ export default async function MatchPage({
         .limit(1)
     : [];
 
-  const isOperator = Boolean(
+  const operatorTeamId =
     membership &&
-      (membership.role === "captain" || membership.role === "subcaptain") &&
-      membership.teamId === match.creatorTeamId,
-  );
+    (membership.role === "captain" || membership.role === "subcaptain") &&
+    (membership.teamId === match.creatorTeamId ||
+      membership.teamId === match.opponentTeamId)
+      ? membership.teamId
+      : null;
+
+  const isCreatorOperator = operatorTeamId === match.creatorTeamId;
+  const isAnyOperator = Boolean(operatorTeamId);
   const existingApplication = membership
     ? applications.find(
         (item) => item.application.applicantTeamId === membership.teamId,
@@ -114,11 +189,23 @@ export default async function MatchPage({
   const canApply = Boolean(
     session?.user &&
       membership &&
-      (membership.role === "captain" || membership.role === "subcaptain") &&
+      (membership.role === "captain" || membership.role === "subcapitan") &&
       membership.teamId !== match.creatorTeamId &&
       match.status === "published_open" &&
       !existingApplication &&
       !isWithinMatchCutoff(match.scheduledAt, 3),
+  );
+
+  const pendingDirectInvites = directInvites.filter(
+    (item) => item.invite.status === "pending",
+  );
+  const pendingPlayerInvites = playerInvites.filter(
+    (item) =>
+      item.invite.teamId === operatorTeamId &&
+      item.invite.status === "pending",
+  );
+  const acceptedFreeAgents = playerInvites.filter(
+    (item) => item.invite.status === "accepted",
   );
 
   return (
@@ -143,15 +230,26 @@ export default async function MatchPage({
         </p>
       ) : null}
 
+      {error ? (
+        <p className="notice">
+          {ERROR_MESSAGES[error] ?? "No pudimos completar la acción."}
+        </p>
+      ) : null}
+
       <section className="panel">
         <div className="section-head">
           <div>
             <p className="eyebrow">Detalle</p>
             <h2>{MATCH_STATUS_LABELS[match.status] ?? match.status}</h2>
           </div>
-          <span className="role-pill">
-            {formatMatchPrice(match.pricePerTeam)} por equipo
-          </span>
+          <div className="actions">
+            <span className="role-pill">
+              {match.isOfficial ? "Oficial" : "Amistoso"}
+            </span>
+            <span className="role-pill">
+              {formatMatchPrice(match.pricePerTeam)} por equipo
+            </span>
+          </div>
         </div>
 
         <dl className="details">
@@ -193,7 +291,7 @@ export default async function MatchPage({
         </dl>
       </section>
 
-      {isOperator ? (
+      {isCreatorOperator ? (
         <section className="panel">
           <p className="eyebrow">Postulaciones</p>
           <h2>{applications.length} equipos interesados</h2>
@@ -251,15 +349,90 @@ export default async function MatchPage({
         </section>
       ) : null}
 
-      {existingApplication && !isOperator ? (
+      {existingApplication && !isCreatorOperator ? (
         <section className="panel">
           <p className="notice">
-            Tu equipo ya se postuló. Estado: {existingApplication.application.status}.
+            Tu equipo ya se postuló. Estado:{" "}
+            {existingApplication.application.status}.
           </p>
         </section>
       ) : null}
 
-      {isOperator ? (
+      {isCreatorOperator && match.status === "published_open" ? (
+        <section className="panel">
+          <p className="eyebrow">Invitación directa</p>
+          <h2>Invitar a un equipo</h2>
+          <MatchInviteForm
+            action={sendMatchInvite}
+            matchId={match.id}
+            teams={availableTeams.map((team) => ({
+              id: team.id,
+              name: team.name,
+              zone: team.zone,
+              format: team.format,
+            }))}
+          />
+
+          {pendingDirectInvites.length > 0 ? (
+            <div className="roster-list">
+              {pendingDirectInvites.map(({ invite, team }) => (
+                <div key={invite.id} className="roster-row">
+                  <strong>{team.name}</strong>
+                  <span className="role-pill">Invitación pendiente</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {isAnyOperator ? (
+        <section className="panel">
+          <p className="eyebrow">Jugadores libres</p>
+          <h2>Invitaciones</h2>
+          <FreeAgentInviteForm
+            action={inviteFreeAgent}
+            matchId={match.id}
+            freeAgents={freeAgents.map((agent) => ({
+              id: agent.id,
+              name: agent.name ?? "Jugador",
+              username: agent.username ?? "jugador",
+              hashtag: agent.hashtag,
+              positions: agent.positions,
+            }))}
+          />
+
+          {pendingPlayerInvites.length > 0 ? (
+            <div className="roster-list">
+              {pendingPlayerInvites.map(({ invite, user }) => (
+                <div key={invite.id} className="roster-row">
+                  <strong>{user.name ?? "Jugador"}</strong>
+                  <span>
+                    @{user.username}#{user.hashtag ?? "FUTB"}
+                  </span>
+                  <span className="role-pill">Pendiente</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {acceptedFreeAgents.length > 0 ? (
+            <div className="roster-list">
+              {acceptedFreeAgents.map(({ invite, user }) => (
+                <div key={invite.id} className="roster-row">
+                  <strong>{user.name ?? "Jugador"}</strong>
+                  <span>
+                    @{user.username}#{user.hashtag ?? "FUTB"}
+                  </span>
+                  <span className="role-pill">Confirmado</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {isCreatorOperator ? (
         <section className="panel">
           <p className="eyebrow">Invitados</p>
           <h2>{guests.length} de 3</h2>
@@ -277,7 +450,27 @@ export default async function MatchPage({
         </section>
       ) : null}
 
-      {isOperator && match.status !== "cancelled" ? (
+      {isAnyOperator && match.status !== "cancelled" ? (
+        <section className="panel">
+          <p className="eyebrow">Reprogramar</p>
+          <h2>Cambiar fecha, cancha o turno</h2>
+          <RescheduleForm
+            action={rescheduleMatch}
+            matchId={match.id}
+            venues={venueOptions.map((option) => ({
+              id: option.id,
+              name: option.name,
+              zone: option.zone,
+            }))}
+            defaultScheduledAt={toDateTimeLocal(match.scheduledAt)}
+            defaultVenueId={match.venueId}
+            defaultCourtLabel={match.courtLabel ?? ""}
+            isConfirmed={match.status === "confirmed"}
+          />
+        </section>
+      ) : null}
+
+      {isCreatorOperator && match.status !== "cancelled" ? (
         <section className="panel">
           <form action={cancelMatch}>
             <input type="hidden" name="matchId" value={match.id} />

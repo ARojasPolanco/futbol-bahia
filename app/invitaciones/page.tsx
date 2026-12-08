@@ -1,10 +1,25 @@
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, ne } from "drizzle-orm";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { invitations, teams, users } from "@/db/schema";
+import {
+  invitations,
+  matchInvites,
+  matchPlayerInvites,
+  matches,
+  teamMemberships,
+  teams,
+  users,
+  venues,
+} from "@/db/schema";
 import { acceptInvitation, rejectInvitation } from "../equipo/actions";
+import {
+  acceptFreeAgentInvite,
+  acceptMatchInvite,
+  declineFreeAgentInvite,
+  declineMatchInvite,
+} from "../partidos/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +31,10 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid: "La invitación no es válida o ya fue usada.",
   expired: "La invitación venció.",
   full: "El equipo ya no tiene cupo disponible.",
+  conflict: "El equipo ya tiene otro partido en ese horario.",
+  cutoff: "El partido está a menos de 3 horas.",
+  "same-day": "Ya tenés un partido aceptado ese día.",
+  "not-free": "Ya no estás libre: pertenecés a un equipo.",
 };
 
 function formatDate(value: Date): string {
@@ -58,6 +77,59 @@ export default async function InvitationsPage({
       ),
     );
 
+  const [membership] = await db
+    .select()
+    .from(teamMemberships)
+    .where(
+      and(
+        eq(teamMemberships.userId, session.user.id),
+        eq(teamMemberships.status, "active"),
+      ),
+    )
+    .limit(1);
+
+  const directMatchInvites = membership
+    ? await db
+        .select({
+          invite: matchInvites,
+          match: matches,
+          creatorTeam: teams,
+          venue: venues,
+        })
+        .from(matchInvites)
+        .innerJoin(matches, eq(matchInvites.matchId, matches.id))
+        .innerJoin(teams, eq(matches.creatorTeamId, teams.id))
+        .innerJoin(venues, eq(matches.venueId, venues.id))
+        .where(
+          and(
+            eq(matchInvites.invitedTeamId, membership.teamId),
+            eq(matchInvites.status, "pending"),
+            eq(matches.status, "published_open"),
+            gt(matches.scheduledAt, new Date()),
+          ),
+        )
+    : [];
+
+  const freeAgentInvites = await db
+    .select({
+      invite: matchPlayerInvites,
+      match: matches,
+      team: teams,
+      venue: venues,
+    })
+    .from(matchPlayerInvites)
+    .innerJoin(matches, eq(matchPlayerInvites.matchId, matches.id))
+    .innerJoin(teams, eq(matchPlayerInvites.teamId, teams.id))
+    .innerJoin(venues, eq(matches.venueId, venues.id))
+    .where(
+      and(
+        eq(matchPlayerInvites.userId, session.user.id),
+        eq(matchPlayerInvites.status, "pending"),
+        ne(matches.status, "cancelled"),
+        gt(matches.scheduledAt, new Date()),
+      ),
+    );
+
   return (
     <main className="shell narrow">
       <header className="topbar">
@@ -84,7 +156,7 @@ export default async function InvitationsPage({
 
       {pendingInvitations.length === 0 ? (
         <section className="panel">
-          <p className="muted">No tenés invitaciones pendientes.</p>
+          <p className="muted">No tenés invitaciones de equipo pendientes.</p>
         </section>
       ) : (
         <section className="invitation-list">
@@ -128,6 +200,76 @@ export default async function InvitationsPage({
           ))}
         </section>
       )}
+
+      {directMatchInvites.length > 0 ? (
+        <section className="invitation-list">
+          {directMatchInvites.map(({ invite, match, creatorTeam, venue }) => (
+            <article key={invite.id} className="panel invitation-card">
+              <div>
+                <p className="eyebrow">Invitación a partido</p>
+                <h2>{creatorTeam.name} te invita a jugar</h2>
+                <p className="muted">
+                  {match.format} · {formatDate(match.scheduledAt)} ·{" "}
+                  {venue.name}
+                </p>
+                <p className="muted">
+                  {venue.zone} · {match.courtLabel ?? "Turno a confirmar"}
+                </p>
+              </div>
+
+              <div className="actions">
+                <form action={acceptMatchInvite}>
+                  <input type="hidden" name="inviteId" value={invite.id} />
+                  <button className="button primary" type="submit">
+                    Aceptar partido
+                  </button>
+                </form>
+                <form action={declineMatchInvite}>
+                  <input type="hidden" name="inviteId" value={invite.id} />
+                  <button className="button secondary" type="submit">
+                    Rechazar
+                  </button>
+                </form>
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : null}
+
+      {freeAgentInvites.length > 0 ? (
+        <section className="invitation-list">
+          {freeAgentInvites.map(({ invite, match, team, venue }) => (
+            <article key={invite.id} className="panel invitation-card">
+              <div>
+                <p className="eyebrow">Invitación como jugador libre</p>
+                <h2>{team.name} te suma al partido</h2>
+                <p className="muted">
+                  {match.format} · {formatDate(match.scheduledAt)} ·{" "}
+                  {venue.name}
+                </p>
+                <p className="muted">
+                  {venue.zone} · {match.courtLabel ?? "Turno a confirmar"}
+                </p>
+              </div>
+
+              <div className="actions">
+                <form action={acceptFreeAgentInvite}>
+                  <input type="hidden" name="inviteId" value={invite.id} />
+                  <button className="button primary" type="submit">
+                    Aceptar
+                  </button>
+                </form>
+                <form action={declineFreeAgentInvite}>
+                  <input type="hidden" name="inviteId" value={invite.id} />
+                  <button className="button secondary" type="submit">
+                    Rechazar
+                  </button>
+                </form>
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : null}
     </main>
   );
 }
