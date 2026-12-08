@@ -146,9 +146,21 @@ Entorno local:
 
 ![Solapamiento](17-solapamiento-error.jpeg)
 
+## Casos de error
+
+Se agregó una suite manual de errores y validaciones en [`errores/`](errores/):
+
+- Cancha/horario duplicado.
+- Invitación directa duplicada.
+- Reprogramación sin acuerdo del rival.
+- Fecha pasada.
+- Partido sin declaración de reserva.
+- Jugador sin permisos creando partido.
+- Acceso denegado al panel de administración.
+- Solapamiento de partido por equipo.
+
 ## Pendientes
 
-- Prueba manual de la advertencia de cancha/horario duplicado. La lógica está implementada, pero no se generó un segundo partido en la misma cancha y horario.
 - Notificaciones push/email de invitaciones y reprogramaciones.
 - Historial de reprogramaciones.
 - Reprogramación con aprobación explícita del rival dentro del sistema, en lugar de declaración.

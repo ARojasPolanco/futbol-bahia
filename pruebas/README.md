@@ -10,6 +10,7 @@ Esta carpeta guarda la evidencia de cada fase: tests de componentes, salida de c
 | E1 | Registro, login de prueba, nombre de usuario, perfil deportivo y búsqueda. | [`e1/`](e1/) |
 | E2 | Equipos, plantel, invitaciones, subcapitán y perfil público. | [`e2/`](e2/) |
 | E3 | Canchas, partidos, postulaciones, invitación directa, jugadores libres, guests y reprogramación. | [`e3/`](e3/) |
+| E3 — errores | Validaciones, permisos, duplicados y solapamientos. | [`e3/errores/`](e3/errores/) |
 
 ## Cómo se ejecutan los tests
 
