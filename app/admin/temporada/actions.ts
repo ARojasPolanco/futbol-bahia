@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { db } from "@/db";
 import { seasons } from "@/db/schema";
 import { isAdmin } from "@/lib/admin";
+import { closeSeasonWithAwards } from "@/lib/results-service";
 
 export type SeasonFormState = {
   error: string;
@@ -79,12 +80,14 @@ export async function closeActiveSeason(formData: FormData) {
 
   const seasonId = String(formData.get("seasonId") ?? "");
 
-  await db
-    .update(seasons)
-    .set({ status: "closed" })
-    .where(eq(seasons.id, seasonId));
+  if (!seasonId) {
+    redirect("/admin/temporada");
+  }
+
+  await closeSeasonWithAwards(seasonId);
 
   revalidatePath("/admin/temporada");
   revalidatePath("/tabla");
+  revalidatePath("/palmares");
   redirect("/admin/temporada");
 }

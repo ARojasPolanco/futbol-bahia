@@ -629,6 +629,62 @@ tbody tr:hover {
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
 }
 
+.palmares-season {
+  margin-top: 20px;
+}
+
+.podium-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.podium-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.podium-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.podium-row div {
+  display: grid;
+}
+
+.podium-row span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.format-position-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.format-position-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.format-position-row span:last-child {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .team-header {
   display: flex;
   align-items: center;

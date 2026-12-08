@@ -6,6 +6,8 @@ export const RESULT_STATUS_LABELS: Record<string, string> = {
 
 export const AUTO_CONFIRM_HOURS = 48;
 
+export const MIN_AWARD_MATCHES = 5;
+
 export function validateResultInput(
   homeScore: number,
   awayScore: number,
@@ -131,4 +133,58 @@ export function buildStandings(entries: PointEntryLike[]): StandingRow[] {
         b.goalsFor - a.goalsFor ||
         a.teamName.localeCompare(b.teamName),
     );
+}
+
+export type SeasonAwardRow = {
+  position: 1 | 2 | 3;
+  teamId: string;
+  teamName: string;
+  teamSlug: string;
+  played: number;
+  points: number;
+  goalDifference: number;
+};
+
+export function buildAwards(standings: StandingRow[]): SeasonAwardRow[] {
+  return standings
+    .filter((row) => row.played >= MIN_AWARD_MATCHES)
+    .slice(0, 3)
+    .map((row, index) => ({
+      position: (index + 1) as 1 | 2 | 3,
+      teamId: row.teamId,
+      teamName: row.teamName,
+      teamSlug: row.teamSlug,
+      played: row.played,
+      points: row.points,
+      goalDifference: row.goalDifference,
+    }));
+}
+
+export type TeamFormatPosition = {
+  position: number;
+  totalTeams: number;
+  played: number;
+  points: number;
+  goalDifference: number;
+};
+
+export function findTeamPosition(
+  standings: StandingRow[],
+  teamId: string,
+): TeamFormatPosition | null {
+  const index = standings.findIndex((row) => row.teamId === teamId);
+
+  if (index === -1) {
+    return null;
+  }
+
+  const row = standings[index];
+
+  return {
+    position: index + 1,
+    totalTeams: standings.length,
+    played: row.played,
+    points: row.points,
+    goalDifference: row.goalDifference,
+  };
 }

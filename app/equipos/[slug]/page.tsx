@@ -8,6 +8,12 @@ import {
   teams,
   users,
 } from "@/db/schema";
+import { FormatPositions } from "@/components/format-positions";
+import { PodiumBadge } from "@/components/podium-badge";
+import {
+  getTeamAwards,
+  getTeamFormatPositions,
+} from "@/lib/results-service";
 import {
   TEAM_ROLE_LABELS,
   TEAM_STATUS_LABELS,
@@ -68,6 +74,10 @@ export default async function TeamPublicPage({
 
   const captain = roster.find((row) => row.membership.role === "captain");
   const limits = getTeamLimits(team.format);
+  const [formatPositions, awards] = await Promise.all([
+    getTeamFormatPositions(team.id),
+    getTeamAwards(team.id),
+  ]);
 
   return (
     <main className="shell narrow">
@@ -110,6 +120,45 @@ export default async function TeamPublicPage({
               @{captain.user.username}#{captain.user.hashtag ?? "FUTB"}
             </Link>
           </p>
+        ) : null}
+
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">Temporada activa</p>
+            <h2>Posiciones por formato</h2>
+          </div>
+          <Link href="/tabla">Ver tabla</Link>
+        </div>
+
+        <FormatPositions positions={formatPositions} />
+
+        {awards.length > 0 ? (
+          <>
+            <div className="section-head">
+              <div>
+                <p className="eyebrow">Palmarés</p>
+                <h2>Copas ganadas</h2>
+              </div>
+            </div>
+            <ul className="podium-list">
+              {awards.map((award) => (
+                <li
+                  key={`${award.seasonId}-${award.format}-${award.position}`}
+                  className="podium-row"
+                >
+                  <PodiumBadge position={award.position} />
+                  <div>
+                    <strong>
+                      {award.format} · {award.seasonName}
+                    </strong>
+                    <span>
+                      {award.points} pts · {award.played} PJ
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : null}
 
         <div className="section-head">

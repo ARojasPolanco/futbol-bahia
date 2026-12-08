@@ -33,6 +33,7 @@ export default async function AdminSeasonPage() {
         <span className="brand">Fútbol Bahía</span>
         <nav className="topbar-nav">
           <Link href="/tabla">Tabla</Link>
+          <Link href="/palmares">Palmarés</Link>
           <Link href="/admin/canchas">Canchas</Link>
           <Link href="/admin/temporada">Temporada</Link>
           <Link href="/cuenta">Mi cuenta</Link>
@@ -42,7 +43,8 @@ export default async function AdminSeasonPage() {
       <p className="eyebrow">Administración</p>
       <h1 className="title">Temporada.</h1>
       <p className="lead">
-        Creá el ciclo de 6 meses que va a alimentar la tabla de posiciones.
+        Creá el ciclo de 6 meses que va a alimentar la tabla de posiciones. Al
+        cerrar la temporada se genera el palmarés por formato.
       </p>
 
       {activeSeason ? (

@@ -1,17 +1,21 @@
-import { and, eq, lt } from "drizzle-orm";
+import { and, asc, desc, eq, lt } from "drizzle-orm";
 import { db } from "@/db";
 import {
   matchResults,
   matches,
   pointEntries,
+  seasonAwards,
   seasons,
   teams,
 } from "@/db/schema";
 import {
   AUTO_CONFIRM_HOURS,
+  buildAwards,
   buildStandings,
+  findTeamPosition,
   getResultPoints,
 } from "@/lib/result";
+import { TEAM_FORMATS } from "@/lib/team";
 
 export async function getActiveSeason() {
   const [season] = await db
@@ -151,4 +155,144 @@ export async function getStandings(seasonId: string, format: string) {
     );
 
   return buildStandings(entries);
+}
+
+export async function closeSeasonWithAwards(seasonId: string) {
+  const formats = Object.keys(TEAM_FORMATS);
+  const standingsByFormat = await Promise.all(
+    formats.map((format) => getStandings(seasonId, format)),
+  );
+  const rows = formats.flatMap((format, index) =>
+    buildAwards(standingsByFormat[index]).map((award) => ({
+      seasonId,
+      format,
+      ...award,
+    })),
+  );
+
+  await db.transaction(async (tx) => {
+    await tx.delete(seasonAwards).where(eq(seasonAwards.seasonId, seasonId));
+
+    if (rows.length > 0) {
+      await tx.insert(seasonAwards).values(rows);
+    }
+
+    await tx
+      .update(seasons)
+      .set({ status: "closed" })
+      .where(eq(seasons.id, seasonId));
+  });
+
+  return rows.length;
+}
+
+export async function getSeasonPalmares() {
+  const rows = await db
+    .select({
+      award: seasonAwards,
+      seasonName: seasons.name,
+      startsAt: seasons.startsAt,
+      endsAt: seasons.endsAt,
+    })
+    .from(seasonAwards)
+    .innerJoin(seasons, eq(seasonAwards.seasonId, seasons.id))
+    .orderBy(
+      desc(seasons.endsAt),
+      asc(seasonAwards.format),
+      asc(seasonAwards.position),
+    );
+  const formatOrder = Object.keys(TEAM_FORMATS);
+  const bySeason = new Map<
+    string,
+    {
+      seasonId: string;
+      seasonName: string;
+      startsAt: Date;
+      endsAt: Date;
+      formats: Map<string, typeof rows>;
+    }
+  >();
+
+  for (const row of rows) {
+    const seasonId = row.award.seasonId;
+    const entry =
+      bySeason.get(seasonId) ??
+      {
+        seasonId,
+        seasonName: row.seasonName,
+        startsAt: row.startsAt,
+        endsAt: row.endsAt,
+        formats: new Map<string, typeof rows>(),
+      };
+    const formatRows = entry.formats.get(row.award.format) ?? [];
+
+    formatRows.push(row);
+    entry.formats.set(row.award.format, formatRows);
+    bySeason.set(seasonId, entry);
+  }
+
+  return Array.from(bySeason.values()).map((entry) => ({
+    seasonId: entry.seasonId,
+    seasonName: entry.seasonName,
+    startsAt: entry.startsAt,
+    endsAt: entry.endsAt,
+    formats: Array.from(entry.formats.entries())
+      .sort(
+        ([a], [b]) => formatOrder.indexOf(a) - formatOrder.indexOf(b),
+      )
+      .map(([format, formatRows]) => ({
+        format,
+        awards: formatRows.map(({ award }) => ({
+          position: award.position as 1 | 2 | 3,
+          teamId: award.teamId,
+          teamName: award.teamName,
+          teamSlug: award.teamSlug,
+          played: award.played,
+          points: award.points,
+          goalDifference: award.goalDifference,
+        })),
+      })),
+  }));
+}
+
+export async function getTeamFormatPositions(teamId: string) {
+  const season = await getActiveSeason();
+
+  if (!season) {
+    return [];
+  }
+
+  const formats = Object.keys(TEAM_FORMATS);
+  const standingsByFormat = await Promise.all(
+    formats.map((format) => getStandings(season.id, format)),
+  );
+
+  return formats.flatMap((format, index) => {
+    const found = findTeamPosition(standingsByFormat[index], teamId);
+
+    return found ? [{ format, ...found }] : [];
+  });
+}
+
+export async function getTeamAwards(teamId: string) {
+  const rows = await db
+    .select({
+      award: seasonAwards,
+      seasonName: seasons.name,
+      endsAt: seasons.endsAt,
+    })
+    .from(seasonAwards)
+    .innerJoin(seasons, eq(seasonAwards.seasonId, seasons.id))
+    .where(eq(seasonAwards.teamId, teamId))
+    .orderBy(desc(seasons.endsAt), asc(seasonAwards.format));
+
+  return rows.map((row) => ({
+    seasonId: row.award.seasonId,
+    seasonName: row.seasonName,
+    endsAt: row.endsAt,
+    format: row.award.format,
+    position: row.award.position as 1 | 2 | 3,
+    points: row.award.points,
+    played: row.award.played,
+  }));
 }
