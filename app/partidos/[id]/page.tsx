@@ -157,6 +157,12 @@ export default async function MatchPage({
     activeMemberships.map((membership) => membership.userId),
   );
   const freeAgents = allUsers.filter((user) => !memberIds.has(user.id));
+  const suspendedFreeAgentIds = await getSuspendedUserIds(
+    freeAgents.map((user) => user.id),
+  );
+  const availableFreeAgents = freeAgents.filter(
+    (user) => !suspendedFreeAgentIds.has(user.id),
+  );
 
   const availableTeams = (
     await db
@@ -581,7 +587,7 @@ export default async function MatchPage({
           <FreeAgentInviteForm
             action={inviteFreeAgent}
             matchId={match.id}
-            freeAgents={freeAgents.map((agent) => ({
+            freeAgents={availableFreeAgents.map((agent) => ({
               id: agent.id,
               name: agent.name ?? "Jugador",
               username: agent.username ?? "jugador",

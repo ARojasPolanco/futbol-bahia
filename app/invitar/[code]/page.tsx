@@ -17,6 +17,8 @@ type InvitePageProps = {
 const ERROR_MESSAGES: Record<string, string> = {
   invalid: "La invitación no es válida o ya fue usada.",
   full: "El equipo ya no tiene cupo disponible.",
+  suspended:
+    "Tenés una suspensión activa y no podés unirte a un equipo.",
 };
 
 export const dynamic = "force-dynamic";

@@ -35,6 +35,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   cutoff: "El partido está a menos de 3 horas.",
   "same-day": "Ya tenés un partido aceptado ese día.",
   "not-free": "Ya no estás libre: pertenecés a un equipo.",
+  suspended:
+    "Tenés una suspensión activa y no podés aceptar invitaciones.",
 };
 
 function formatDate(value: Date): string {

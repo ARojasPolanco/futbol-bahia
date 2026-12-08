@@ -36,6 +36,7 @@ import { uploadDisputeEvidence } from "@/lib/cloudinary";
 import {
   getSuspendedUserIds,
   getUserBlockStatus,
+  isUserSuspended,
 } from "@/lib/sanctions-service";
 
 export type MatchFormState = {
@@ -1025,6 +1026,12 @@ export async function inviteFreeAgent(
     return { error: "Ese jugador ya pertenece a un equipo." };
   }
 
+  if (await isUserSuspended(targetUser.id)) {
+    return {
+      error: "Ese jugador tiene una suspensión activa y no puede recibir invitaciones.",
+    };
+  }
+
   const [existing] = await db
     .select()
     .from(matchPlayerInvites)
@@ -1103,6 +1110,10 @@ export async function acceptFreeAgentInvite(formData: FormData) {
 
   if (isWithinMatchCutoff(match.scheduledAt, 3)) {
     redirect("/invitaciones?error=cutoff");
+  }
+
+  if (await isUserSuspended(session.user.id)) {
+    redirect("/invitaciones?error=suspended");
   }
 
   if (!(await isFreeAgent(session.user.id))) {

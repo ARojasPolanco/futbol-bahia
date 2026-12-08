@@ -13,6 +13,7 @@ import {
   users,
 } from "@/db/schema";
 import { uploadTeamLogo } from "@/lib/cloudinary";
+import { isUserSuspended } from "@/lib/sanctions-service";
 import {
   canAddMember,
   generateInviteCode,
@@ -436,6 +437,12 @@ export async function invitePlayer(
     return { error: "Ese jugador ya pertenece a un equipo." };
   }
 
+  if (await isUserSuspended(targetUser.id)) {
+    return {
+      error: "Ese jugador tiene una suspensión activa y no puede recibir invitaciones.",
+    };
+  }
+
   const [existingInvite] = await db
     .select()
     .from(invitations)
@@ -584,6 +591,10 @@ export async function acceptInvitation(formData: FormData) {
     redirect("/invitaciones?error=expired");
   }
 
+  if (await isUserSuspended(session.user.id)) {
+    redirect("/invitaciones?error=suspended");
+  }
+
   if (
     invitation.type === "team" &&
     invitation.recipientUserId !== session.user.id
@@ -690,6 +701,10 @@ export async function joinViaInvite(formData: FormData) {
     invitation.expiresAt.getTime() < Date.now()
   ) {
     redirect(`/invitar/${code}?error=invalid`);
+  }
+
+  if (await isUserSuspended(session.user.id)) {
+    redirect(`/invitar/${code}?error=suspended`);
   }
 
   const existingMembership = await getActiveMembership(session.user.id);

@@ -66,8 +66,13 @@ export async function getUserBlockStatus(userId: string, teamIds: string[]) {
   };
 }
 
-export async function getSuspendedUserIds(userIds: string[]) {
-  if (userIds.length === 0) {
+export async function isUserSuspended(userId: string) {
+  const rows = await getActiveSanctionsForUser(userId);
+
+  return rows.some((sanction) => sanctionBlocks(sanction.type, "play"));
+}
+
+export async function getSuspendedUserIds(userIds: string[]) {  if (userIds.length === 0) {
     return new Set<string>();
   }
 
