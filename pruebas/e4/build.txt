@@ -1,0 +1,47 @@
+
+> futbol-bahia@0.1.0 build
+> next build
+
+Ôû▓ Next.js 16.5.1 (Turbopack)
+- Environments: .env.local
+Ô£ô Running next.config.ts took 45ms
+- Experiments (use with caution):
+  ┬À serverActions
+
+  Creating an optimized production build ...
+Ô£ô Compiled successfully in 629ms
+  Running TypeScript ...
+  Finished TypeScript in 4.2s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/3) ...
+Ô£ô Generating static pages using 15 workers (3/3) in 179ms
+  Finalizing page optimization ...
+
+Route (app)
+Ôöî ãÆ /
+Ôö£ Ôùï /_not-found
+Ôö£ ãÆ /admin/canchas
+Ôö£ ãÆ /admin/temporada
+Ôö£ ãÆ /api/auth/[...nextauth]
+Ôö£ ãÆ /api/health
+Ôö£ ãÆ /buscar
+Ôö£ ãÆ /canchas
+Ôö£ ãÆ /cuenta
+Ôö£ ãÆ /cuenta/perfil
+Ôö£ ãÆ /equipo
+Ôö£ ãÆ /equipo/crear
+Ôö£ ãÆ /equipo/editar
+Ôö£ ãÆ /equipos/[slug]
+Ôö£ ãÆ /invitaciones
+Ôö£ ãÆ /invitar/[code]
+Ôö£ ãÆ /jugadores/[username]
+Ôö£ ãÆ /onboarding/username
+Ôö£ ãÆ /partidos
+Ôö£ ãÆ /partidos/[id]
+Ôö£ ãÆ /partidos/crear
+Ôöö ãÆ /tabla
+
+
+Ôùï  (Static)   prerendered as static content
+ãÆ  (Dynamic)  server-rendered on demand
+

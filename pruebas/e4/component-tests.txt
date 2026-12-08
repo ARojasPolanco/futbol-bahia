@@ -1,0 +1,17 @@
+
+> futbol-bahia@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/advbr/Desktop/futbol-bahia
+
+
+ Test Files  20 passed (20)
+      Tests  52 passed (52)
+   Start at  13:51:14
+   Duration  8.21s (environment 76%, setup 15%, tests 5%, import 3%, worker 1%, transform 1%)
+
+Environment  jsdom was created 20 times ┬À 67.06s total, 76% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
