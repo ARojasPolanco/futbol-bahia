@@ -63,6 +63,7 @@ export default async function InvitationsPage({
       <header className="topbar">
         <span className="brand">Fútbol Bahía</span>
         <nav className="topbar-nav">
+          <Link href="/partidos">Partidos</Link>
           <Link href="/equipo">Mi equipo</Link>
           <Link href="/buscar">Buscar</Link>
           <Link href="/cuenta">Mi cuenta</Link>
