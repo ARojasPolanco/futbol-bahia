@@ -16,6 +16,7 @@ import {
   buildStandings,
   findTeamPosition,
   getResultPoints,
+  type DisputeResolution,
 } from "@/lib/result";
 import { TEAM_FORMATS } from "@/lib/team";
 import { buildScorers } from "@/lib/scorers";
@@ -326,4 +327,100 @@ export async function getTopScorers(seasonId: string, format: string) {
     );
 
   return buildScorers(rows);
+}
+
+export async function resolveDisputedResult(input: {
+  resultId: string;
+  resolution: DisputeResolution;
+  homeScore: number;
+  awayScore: number;
+  note: string | null;
+  adminId: string;
+}) {
+  const [row] = await db
+    .select({
+      result: matchResults,
+      match: matches,
+    })
+    .from(matchResults)
+    .innerJoin(matches, eq(matchResults.matchId, matches.id))
+    .where(eq(matchResults.id, input.resultId))
+    .limit(1);
+
+  if (!row || row.result.status !== "disputed") {
+    return false;
+  }
+
+  const { result, match } = row;
+  const isAnnulled = input.resolution === "annulled";
+  const homeScore = isAnnulled ? result.homeScore : input.homeScore;
+  const awayScore = isAnnulled ? result.awayScore : input.awayScore;
+  const now = new Date();
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(matchResults)
+      .set({
+        homeScore,
+        awayScore,
+        status: isAnnulled ? "annulled" : "confirmed",
+        confirmedAt: isAnnulled ? null : now,
+        resolution: input.resolution,
+        resolutionNote: input.note,
+        resolvedBy: input.adminId,
+        resolvedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(matchResults.id, result.id));
+
+    await tx.delete(pointEntries).where(eq(pointEntries.matchId, match.id));
+
+    if (isAnnulled) {
+      await tx
+        .update(matches)
+        .set({ status: "cancelled", updatedAt: now })
+        .where(eq(matches.id, match.id));
+      return;
+    }
+
+    await tx
+      .update(matches)
+      .set({ status: "validated", updatedAt: now })
+      .where(eq(matches.id, match.id));
+
+    if (input.resolution === "corrected") {
+      await tx.delete(matchEvents).where(eq(matchEvents.matchId, match.id));
+    }
+
+    if (match.isOfficial && match.seasonId && match.opponentTeamId) {
+      const points = getResultPoints(homeScore, awayScore);
+
+      await tx.insert(pointEntries).values([
+        {
+          seasonId: match.seasonId,
+          matchId: match.id,
+          teamId: match.creatorTeamId,
+          format: match.format,
+          type: "match",
+          points: points.home,
+          goalsFor: homeScore,
+          goalsAgainst: awayScore,
+          status: "active",
+        },
+        {
+          seasonId: match.seasonId,
+          matchId: match.id,
+          teamId: match.opponentTeamId,
+          format: match.format,
+          type: "match",
+          points: points.away,
+          goalsFor: awayScore,
+          goalsAgainst: homeScore,
+          status: "active",
+        },
+      ]);
+    }
+  });
+
+  return true;
 }

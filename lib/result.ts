@@ -2,7 +2,16 @@ export const RESULT_STATUS_LABELS: Record<string, string> = {
   pending: "Pendiente de confirmación",
   confirmed: "Confirmado",
   disputed: "En disputa",
+  annulled: "Anulado",
 };
+
+export const DISPUTE_RESOLUTION_LABELS: Record<string, string> = {
+  upheld: "Resultado validado",
+  corrected: "Resultado corregido",
+  annulled: "Partido anulado",
+};
+
+export type DisputeResolution = "upheld" | "corrected" | "annulled";
 
 export const AUTO_CONFIRM_HOURS = 48;
 

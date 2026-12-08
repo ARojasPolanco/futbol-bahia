@@ -10,6 +10,7 @@ type DisputeResultFormProps = {
     formData: FormData,
   ) => Promise<DisputeState>;
   resultId: string;
+  evidenceEnabled: boolean;
 };
 
 const initialState: DisputeState = {
@@ -19,6 +20,7 @@ const initialState: DisputeState = {
 export function DisputeResultForm({
   action,
   resultId,
+  evidenceEnabled,
 }: DisputeResultFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
   const { formRef, capture } = useFormPersistence(state);
@@ -41,6 +43,21 @@ export function DisputeResultForm({
           placeholder="El resultado no coincide con lo que pasó."
           required
         />
+      </div>
+
+      <div>
+        <label htmlFor="dispute-evidence">Evidencia (opcional)</label>
+        <input
+          id="dispute-evidence"
+          name="evidence"
+          type="file"
+          accept="image/*"
+        />
+        <p className="hint">
+          {evidenceEnabled
+            ? "Una captura o foto. Máximo 4 MB."
+            : "La carga de imágenes no está configurada en este entorno."}
+        </p>
       </div>
 
       {state.error ? (

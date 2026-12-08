@@ -78,3 +78,13 @@ export function uploadTeamLogo(file: File): Promise<string> {
     },
   ]);
 }
+
+export function uploadDisputeEvidence(file: File): Promise<string> {
+  return uploadImage(file, "futbol-bahia/disputes", [
+    {
+      width: 1600,
+      height: 1600,
+      crop: "limit",
+    },
+  ]);
+}

@@ -43,7 +43,9 @@ import {
   submitResult,
 } from "../actions";
 import { RESULT_STATUS_LABELS } from "@/lib/result";
+import { DISPUTE_RESOLUTION_LABELS } from "@/lib/result";
 import { getMatchResult } from "@/lib/results-service";
+import { isCloudinaryConfigured } from "@/lib/cloudinary";
 
 type MatchPageProps = {
   params: Promise<{ id: string }>;
@@ -384,6 +386,7 @@ export default async function MatchPage({
                 <DisputeResultForm
                   action={disputeResult}
                   resultId={result.id}
+                  evidenceEnabled={isCloudinaryConfigured()}
                 />
               </div>
             ) : null}
@@ -396,6 +399,20 @@ export default async function MatchPage({
 
             {result.disputeReason ? (
               <p className="notice">{result.disputeReason}</p>
+            ) : null}
+
+            {result.status === "disputed" ? (
+              <p className="muted">
+                Soporte va a revisar la disputa y recalcular la tabla.
+              </p>
+            ) : null}
+
+            {result.resolution ? (
+              <p className="muted">
+                {DISPUTE_RESOLUTION_LABELS[result.resolution] ??
+                  result.resolution}
+                {result.resolutionNote ? ` · ${result.resolutionNote}` : ""}
+              </p>
             ) : null}
           </>
         ) : canSubmitResult ? (

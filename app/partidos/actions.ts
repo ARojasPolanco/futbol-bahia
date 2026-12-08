@@ -31,6 +31,7 @@ import {
 } from "@/lib/results-service";
 import { validateResultInput } from "@/lib/result";
 import { validateGoalAttribution } from "@/lib/scorers";
+import { uploadDisputeEvidence } from "@/lib/cloudinary";
 
 export type MatchFormState = {
   error: string;
@@ -1529,17 +1530,48 @@ export async function disputeResult(
     return { error: "Contá brevemente por qué disputás el resultado." };
   }
 
+  let evidenceUrl: string | undefined;
+  const evidence = formData.get("evidence");
+
+  if (evidence instanceof File && evidence.size > 0) {
+    try {
+      evidenceUrl = await uploadDisputeEvidence(evidence);
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message === "CLOUDINARY_NOT_CONFIGURED"
+      ) {
+        return {
+          error:
+            "La carga de evidencia no está configurada en este entorno.",
+        };
+      }
+
+      if (error instanceof Error && error.message === "FILE_TOO_LARGE") {
+        return { error: "La evidencia no puede superar los 4 MB." };
+      }
+
+      if (error instanceof Error && error.message === "INVALID_FILE_TYPE") {
+        return { error: "La evidencia debe ser una imagen." };
+      }
+
+      return { error: "No pudimos subir la evidencia. Intentá de nuevo." };
+    }
+  }
+
   await db
     .update(matchResults)
     .set({
       status: "disputed",
       disputeReason: reason,
+      disputeEvidenceUrl: evidenceUrl,
       updatedAt: new Date(),
     })
     .where(eq(matchResults.id, row.result.id));
 
   revalidatePath(`/partidos/${row.match.id}`);
   revalidatePath("/tabla");
+  revalidatePath("/admin/disputas");
 
   return { error: "", success: "Resultado disputado. Soporte lo va a revisar." };
 }
