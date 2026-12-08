@@ -184,6 +184,7 @@ export const matches = pgTable(
     gender: text("gender").notNull().default("mixto"),
     visibility: text("visibility").notNull().default("open"),
     status: text("status").notNull().default("published_open"),
+    isOfficial: boolean("is_official").notNull().default(false),
     bookingDeclared: boolean("booking_declared").notNull().default(true),
     notes: text("notes"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -253,5 +254,68 @@ export const matchGuests = pgTable(
   (table) => [
     index("match_guests_match_idx").on(table.matchId),
     index("match_guests_team_idx").on(table.teamId),
+  ],
+);
+
+export const matchInvites = pgTable(
+  "match_invites",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    invitedTeamId: uuid("invited_team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    invitedByUserId: uuid("invited_by_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    status: text("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("match_invites_match_team_unique").on(
+      table.matchId,
+      table.invitedTeamId,
+    ),
+    index("match_invites_match_idx").on(table.matchId),
+    index("match_invites_team_idx").on(table.invitedTeamId),
+    index("match_invites_status_idx").on(table.status),
+  ],
+);
+
+export const matchPlayerInvites = pgTable(
+  "match_player_invites",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    invitedByUserId: uuid("invited_by_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    status: text("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("match_player_invites_match_user_unique").on(
+      table.matchId,
+      table.userId,
+    ),
+    index("match_player_invites_match_idx").on(table.matchId),
+    index("match_player_invites_user_idx").on(table.userId),
+    index("match_player_invites_status_idx").on(table.status),
   ],
 );
