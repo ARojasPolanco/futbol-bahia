@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { RescheduleState } from "@/app/partidos/actions";
+import { useFormPersistence } from "@/lib/use-form-persistence";
 
 type VenueOption = {
   id: string;
@@ -36,9 +37,15 @@ export function RescheduleForm({
   isConfirmed,
 }: RescheduleFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const { formRef, capture } = useFormPersistence(state);
 
   return (
-    <form action={formAction} className="form">
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={capture}
+      className="form"
+    >
       <input type="hidden" name="matchId" value={matchId} />
 
       <div className="form-grid">

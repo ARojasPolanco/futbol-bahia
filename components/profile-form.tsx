@@ -8,6 +8,7 @@ import {
   PLAY_FORMAT_OPTIONS,
   POSITION_OPTIONS,
 } from "@/lib/profile";
+import { useFormPersistence } from "@/lib/use-form-persistence";
 
 type ProfileDefaults = {
   name: string;
@@ -37,9 +38,15 @@ const initialState: ProfileState = {
 
 export function ProfileForm({ action, defaults }: ProfileFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const { formRef, capture } = useFormPersistence(state);
 
   return (
-    <form action={formAction} className="form profile-form">
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={capture}
+      className="form profile-form"
+    >
       <div className="form-grid">
         <div>
           <label htmlFor="profile-name">Nombre</label>

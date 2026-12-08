@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { TeamFormState } from "@/app/equipo/actions";
 import { TEAM_FORMATS } from "@/lib/team";
+import { useFormPersistence } from "@/lib/use-form-persistence";
 
 type TeamDefaults = {
   teamId?: string;
@@ -28,9 +29,15 @@ const initialState: TeamFormState = {
 
 export function TeamForm({ action, defaults, submitLabel }: TeamFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const { formRef, capture } = useFormPersistence(state);
 
   return (
-    <form action={formAction} className="form">
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={capture}
+      className="form"
+    >
       {defaults.teamId ? (
         <input type="hidden" name="teamId" value={defaults.teamId} />
       ) : null}

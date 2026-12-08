@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { FreeAgentInviteState } from "@/app/partidos/actions";
+import { useFormPersistence } from "@/lib/use-form-persistence";
 
 type FreeAgentOption = {
   id: string;
@@ -30,9 +31,15 @@ export function FreeAgentInviteForm({
   freeAgents,
 }: FreeAgentInviteFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const { formRef, capture } = useFormPersistence(state);
 
   return (
-    <form action={formAction} className="form">
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={capture}
+      className="form"
+    >
       <input type="hidden" name="matchId" value={matchId} />
       <div>
         <label htmlFor="free-agent">Jugador libre</label>

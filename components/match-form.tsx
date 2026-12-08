@@ -7,6 +7,7 @@ import {
   MATCH_LEVELS,
 } from "@/lib/match";
 import { TEAM_FORMATS } from "@/lib/team";
+import { useFormPersistence } from "@/lib/use-form-persistence";
 
 type VenueOption = {
   id: string;
@@ -35,9 +36,10 @@ export function MatchForm({
   defaultFormat,
 }: MatchFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const { formRef, capture } = useFormPersistence(state);
 
   return (
-    <form action={formAction} className="form">
+    <form ref={formRef} action={formAction} onSubmit={capture} className="form">
       <div className="form-grid">
         <div>
           <label htmlFor="match-venue">Cancha</label>

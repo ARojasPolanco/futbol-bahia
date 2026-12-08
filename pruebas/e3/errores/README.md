@@ -71,10 +71,14 @@
 
 ![Solapamiento](../17-solapamiento-error.jpeg)
 
-## Hallazgos
+## Hallazgos y corrección
 
-1. **Los formularios pierden los valores después de un error de validación.**  
-   Es un problema de UX. En el rediseño hay que preservar los campos o mostrar el error sin remount del formulario.
+1. **Corregido: los formularios pierden los valores después de un error de validación.**  
+   Se agregó un hook reutilizable `useFormPersistence` que captura los valores antes del envío y los restaura después de un error de la server action. Se aplicó a los formularios de equipos, canchas, perfil, username, partidos, postulaciones, invitados, invitaciones, jugadores libres y reprogramación.
+
+   Evidencia: el formulario conserva cancha, fecha, precio, notas y checkbox después del error.
+
+   ![Formulario preservado](08-formulario-preservado.jpeg)
 
 2. **La postulación duplicada no se pudo probar manualmente desde la UI.**  
    Después de la primera postulación, el formulario desaparece. El servidor tiene la validación, pero falta una prueba de integración/API específica.
@@ -87,4 +91,4 @@
 
 ## Conclusión
 
-Se probaron casos de éxito y de error. Los errores de permisos, validación, duplicados y solapamiento responden con mensajes claros. El principal hallazgo es la pérdida de datos del formulario tras un error.
+Se probaron casos de éxito y de error. Los errores de permisos, validación, duplicados y solapamiento responden con mensajes claros. El problema de pérdida de datos del formulario quedó corregido y verificado.

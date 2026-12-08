@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { UsernameState } from "@/app/onboarding/username/actions";
+import { useFormPersistence } from "@/lib/use-form-persistence";
 
 type UsernameFormProps = {
   action: (
@@ -17,9 +18,15 @@ const initialState: UsernameState = {
 
 export function UsernameForm({ action, next }: UsernameFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const { formRef, capture } = useFormPersistence(state);
 
   return (
-    <form action={formAction} className="form">
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={capture}
+      className="form"
+    >
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <label htmlFor="username">Nombre de usuario</label>
       <div className="input-row">

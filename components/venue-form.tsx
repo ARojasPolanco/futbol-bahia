@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { VenueFormState } from "@/app/canchas/actions";
 import { VENUE_FORMAT_OPTIONS } from "@/lib/venue";
+import { useFormPersistence } from "@/lib/use-form-persistence";
 
 type VenueFormProps = {
   action: (
@@ -17,9 +18,15 @@ const initialState: VenueFormState = {
 
 export function VenueForm({ action }: VenueFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const { formRef, capture } = useFormPersistence(state);
 
   return (
-    <form action={formAction} className="form">
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={capture}
+      className="form"
+    >
       <div>
         <label htmlFor="venue-name">Nombre de la cancha</label>
         <input

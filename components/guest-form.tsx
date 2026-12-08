@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { GuestState } from "@/app/partidos/actions";
+import { useFormPersistence } from "@/lib/use-form-persistence";
 
 type GuestFormProps = {
   action: (state: GuestState, formData: FormData) => Promise<GuestState>;
@@ -14,9 +15,15 @@ const initialState: GuestState = {
 
 export function GuestForm({ action, matchId }: GuestFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const { formRef, capture } = useFormPersistence(state);
 
   return (
-    <form action={formAction} className="form">
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={capture}
+      className="form"
+    >
       <input type="hidden" name="matchId" value={matchId} />
       <div>
         <label htmlFor="guest-name">Nombre del invitado</label>

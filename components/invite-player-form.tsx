@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { InviteState } from "@/app/equipo/actions";
+import { useFormPersistence } from "@/lib/use-form-persistence";
 
 type InvitePlayerFormProps = {
   action: (state: InviteState, formData: FormData) => Promise<InviteState>;
@@ -17,9 +18,15 @@ export function InvitePlayerForm({
   teamId,
 }: InvitePlayerFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const { formRef, capture } = useFormPersistence(state);
 
   return (
-    <form action={formAction} className="form">
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={capture}
+      className="form"
+    >
       <input type="hidden" name="teamId" value={teamId} />
 
       <div>
