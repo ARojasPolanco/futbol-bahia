@@ -158,10 +158,34 @@ export const venues = pgTable(
   ],
 );
 
+export const seasons = pgTable(
+  "seasons",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: text("name").notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    status: text("status").notNull().default("draft"),
+    createdBy: uuid("created_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("seasons_status_idx").on(table.status),
+    index("seasons_dates_idx").on(table.startsAt, table.endsAt),
+  ],
+);
+
 export const matches = pgTable(
   "matches",
   {
     id: uuid("id").defaultRandom().primaryKey(),
+    seasonId: uuid("season_id").references(() => seasons.id, {
+      onDelete: "set null",
+    }),
     creatorTeamId: uuid("creator_team_id")
       .notNull()
       .references(() => teams.id, { onDelete: "cascade" }),
@@ -197,6 +221,7 @@ export const matches = pgTable(
   (table) => [
     index("matches_status_idx").on(table.status),
     index("matches_scheduled_idx").on(table.scheduledAt),
+    index("matches_season_idx").on(table.seasonId),
     index("matches_creator_team_idx").on(table.creatorTeamId),
     index("matches_opponent_team_idx").on(table.opponentTeamId),
     index("matches_venue_idx").on(table.venueId),
@@ -317,5 +342,71 @@ export const matchPlayerInvites = pgTable(
     index("match_player_invites_match_idx").on(table.matchId),
     index("match_player_invites_user_idx").on(table.userId),
     index("match_player_invites_status_idx").on(table.status),
+  ],
+);
+
+export const matchResults = pgTable(
+  "match_results",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    submittedBy: uuid("submitted_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    submittedByTeamId: uuid("submitted_by_team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    homeScore: integer("home_score").notNull(),
+    awayScore: integer("away_score").notNull(),
+    status: text("status").notNull().default("pending"),
+    submittedAt: timestamp("submitted_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    disputeReason: text("dispute_reason"),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("match_results_match_unique").on(table.matchId),
+    index("match_results_status_idx").on(table.status),
+  ],
+);
+
+export const pointEntries = pgTable(
+  "point_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    seasonId: uuid("season_id")
+      .notNull()
+      .references(() => seasons.id, { onDelete: "cascade" }),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    type: text("type").notNull().default("match"),
+    points: integer("points").notNull(),
+    goalsFor: integer("goals_for").notNull().default(0),
+    goalsAgainst: integer("goals_against").notNull().default(0),
+    status: text("status").notNull().default("active"),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("point_entries_match_team_type_unique").on(
+      table.matchId,
+      table.teamId,
+      table.type,
+    ),
+    index("point_entries_season_idx").on(table.seasonId),
+    index("point_entries_team_idx").on(table.teamId),
+    index("point_entries_status_idx").on(table.status),
   ],
 );
