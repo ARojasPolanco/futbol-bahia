@@ -1,0 +1,14 @@
+CREATE TABLE "team_formats" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"team_id" uuid NOT NULL,
+	"format" text NOT NULL,
+	"status" text DEFAULT 'active' NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+ALTER TABLE "point_entries" ADD COLUMN "format" text DEFAULT 'F5' NOT NULL;--> statement-breakpoint
+ALTER TABLE "team_formats" ADD CONSTRAINT "team_formats_team_id_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."teams"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "team_formats_team_format_unique" ON "team_formats" USING btree ("team_id","format");--> statement-breakpoint
+CREATE INDEX "team_formats_team_idx" ON "team_formats" USING btree ("team_id");--> statement-breakpoint
+CREATE INDEX "team_formats_format_idx" ON "team_formats" USING btree ("format");--> statement-breakpoint
+CREATE INDEX "point_entries_season_format_idx" ON "point_entries" USING btree ("season_id","format");

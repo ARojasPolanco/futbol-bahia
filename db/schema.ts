@@ -99,6 +99,29 @@ export const teamMemberships = pgTable(
   ],
 );
 
+export const teamFormats = pgTable(
+  "team_formats",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    format: text("format").notNull(),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("team_formats_team_format_unique").on(
+      table.teamId,
+      table.format,
+    ),
+    index("team_formats_team_idx").on(table.teamId),
+    index("team_formats_format_idx").on(table.format),
+  ],
+);
+
 export const invitations = pgTable(
   "invitations",
   {
@@ -389,6 +412,7 @@ export const pointEntries = pgTable(
     teamId: uuid("team_id")
       .notNull()
       .references(() => teams.id, { onDelete: "cascade" }),
+    format: text("format").notNull().default("F5"),
     type: text("type").notNull().default("match"),
     points: integer("points").notNull(),
     goalsFor: integer("goals_for").notNull().default(0),
@@ -406,6 +430,10 @@ export const pointEntries = pgTable(
       table.type,
     ),
     index("point_entries_season_idx").on(table.seasonId),
+    index("point_entries_season_format_idx").on(
+      table.seasonId,
+      table.format,
+    ),
     index("point_entries_team_idx").on(table.teamId),
     index("point_entries_status_idx").on(table.status),
   ],
