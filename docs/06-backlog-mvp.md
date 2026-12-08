@@ -18,7 +18,7 @@ El MVP no incluye traspasos, pagos online, torneos especiales, chat ni aplicaci�
 - Un jugador completa su perfil con nombre de jugador, 3 fotos y ve sus estadísticas y puntos fuertes.
 - Una disputa de resultado se puede resolver con evidencia.
 - Un reporte se puede recibir, responder y sancionar.
-- La tabla y el palmarés son correctos después de una corrección.
+- La tabla y los podios son correctos después de una corrección.
 - No hay errores P0 abiertos.
 - Términos, privacidad y reglamento publicados.
 
@@ -41,7 +41,7 @@ El MVP no incluye traspasos, pagos online, torneos especiales, chat ni aplicaci�
 | E05 | Partidos | 10 | Beta |
 | E06 | Perfiles de canchas | 4 | Beta |
 | E07 | Resultados y disputas | 9 | Beta |
-| E08 | Temporada, tabla y palmarés | 10 | Beta |
+| E08 | Temporada, tabla y podios | 10 | Beta |
 | E09 | Goles y estadísticas | 6 | Beta |
 | E10 | Reportes, sanciones y apelaciones | 9 | Beta |
 | E11 | Notificaciones | 5 | Beta |
@@ -96,7 +96,7 @@ El MVP no incluye traspasos, pagos online, torneos especiales, chat ni aplicaci�
 |---|---|---|---|---|---|
 | T02.1 | Crear equipo | Nombre, logo, formato, zona y cantidad de integrantes. | P0 | L | T01.3 |
 | T02.2 | Editar equipo y logo | El capitán actualiza datos con validaciones y auditoría. | P0 | M | T02.1 |
-| T02.3 | Perfil público del equipo | Plantel, estadísticas, palmarés y estado. | P0 | M | T02.1 |
+| T02.3 | Perfil público del equipo | Plantel, estadísticas, podios y estado. | P0 | M | T02.1 |
 | T02.4 | Gestión de plantel | Agregar, quitar y listar jugadores con reglas. | P0 | L | T02.1 |
 | T02.5 | Capitán y subcapitán | Designar, reemplazar y mostrar roles. | P0 | M | T02.4 |
 | T02.6 | Límites por formato y estado incompleto | El equipo no juega oficiales si no cumple el mínimo. | P0 | M | T02.4 |
@@ -199,11 +199,11 @@ El MVP no incluye traspasos, pagos online, torneos especiales, chat ni aplicaci�
 
 ---
 
-## E08 — Temporada, tabla y palmarés
+## E08 — Temporada, tabla y podios
 
 **Objetivo:** que la competencia tenga una tabla clara, premios y continuidad.
 
-**Criterio de salida:** la temporada se crea, la tabla se calcula, los 3 primeros tienen insignia a partir de 5 partidos y el cierre deja palmarés.
+**Criterio de salida:** la temporada se crea, la tabla se calcula, los 3 primeros tienen insignia a partir de 5 partidos y el cierre deja podios.
 
 | ID | Tarea | Resultado esperado | Pri | Tam | Depende |
 |---|---|---|---|---|---|
@@ -212,7 +212,7 @@ El MVP no incluye traspasos, pagos online, torneos especiales, chat ni aplicaci�
 | T08.3 | Tabla pública | Orden, filtros y detalle por equipo. | P0 | M | T08.2 |
 | T08.4 | Desempates | Puntos, DG, GF, resultado entre sí, fair play y final para el 1.º si se organiza. | P0 | M | T08.2 |
 | T08.5 | Insignias de top 3 | Iconos dinámicos desde 5 partidos oficiales validados. | P0 | M | T08.3 |
-| T08.6 | Cierre y palmarés | Congelar, calcular premios con mínimo 5 partidos y publicar. | P0 | L | T08.4 |
+| T08.6 | Cierre y podios | Congelar, calcular premios con mínimo 5 partidos y publicar. | P0 | L | T08.4 |
 | T08.7 | Reset y nueva temporada | Archivar y crear la siguiente. | P0 | M | T08.6 |
 | T08.8 | Historial de temporadas | Ver temporadas anteriores en el perfil. | P1 | M | T08.6 |
 | T08.9 | Indicador de fair play | Se muestra sin sumar puntos. | P1 | M | T08.3 |

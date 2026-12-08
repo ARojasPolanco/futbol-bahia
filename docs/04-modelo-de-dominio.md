@@ -8,7 +8,7 @@ Este documento describe las entidades principales, sus relaciones, las invariant
 |---|---|
 | **Identidad** | Cuentas, perfiles, autenticación y privacidad. |
 | **Equipos** | Clubes, planteles, capitanes, subcapitanes e invitaciones. |
-| **Competencia** | Temporadas, tabla, puntos, palmarés y premiaciones. |
+| **Competencia** | Temporadas, tabla, puntos, podios y premiaciones. |
 | **Partidos** | Publicación, postulaciones, confirmación, canchas y turnos. |
 | **Resultados** | Carga, confirmación, disputa y validación. |
 | **Confianza** | Reportes, sanciones, apelaciones y auditoría. |

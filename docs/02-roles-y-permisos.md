@@ -148,7 +148,7 @@
 | `incompleto` | ❌ | ❌ | ✅ | ❌ | No alcanza el plantel mínimo. |
 | `suspendido` | ❌ | ❌ | ❌ | ⚠️ según sanción | Sanción temporal. |
 | `baneado` | ❌ | ❌ | ❌ | ❌ | Sin acceso a la liga. |
-| `archivado` | ❌ | ❌ | ❌ | ❌ | Equipo disuelto; conserva palmarés. |
+| `archivado` | ❌ | ❌ | ❌ | ❌ | Equipo disuelto; conserva los podios. |
 
 ### 4.3 Efectos de una sanción
 

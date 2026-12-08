@@ -290,7 +290,7 @@ Estas son las decisiones que bloquean el diseño o cambian el alcance. Cada una 
 3. Puntos y luego sorteo.
 4. Puntos y luego una final.
 
-**Recomendación:** opción 2, con una final de desempate para el 1.º si administración puede organizarla. Si la final termina empatada, se define por penales. Si no se organiza, se comparte el título. Mínimo 5 partidos oficiales para el palmarés y para la insignia en vivo.
+**Recomendación:** opción 2, con una final de desempate para el 1.º si administración puede organizarla. Si la final termina empatada, se define por penales. Si no se organiza, se comparte el título. Mínimo 5 partidos oficiales para los podios y para la insignia en vivo.
 
 **Por qué:** es el orden habitual en ligas y reduce la arbitrariedad. El mínimo de partidos evita que un equipo con dos victorias quede primero. La final es más justa y más atractiva que un sorteo, pero no siempre se puede coordinar.
 

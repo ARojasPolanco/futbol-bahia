@@ -348,7 +348,7 @@ Cada flujo describe el recorrido completo, los actores, las validaciones y los c
 4. Si persiste un empate en el 1.º puesto, administración puede organizar una final de desempate. Si no se organiza, se comparte el título.
 5. Verifica el mínimo de partidos para podio.
 6. Genera premios: campeón, subcampeón, tercero, goleador y fair play.
-7. Publica el palmarés en los perfiles.
+7. Publica los podios en los perfiles.
 8. Convierte los iconos de líderes en insignias permanentes.
 9. Archiva la temporada.
 10. Crea la nueva temporada y abre la pretemporada.
@@ -368,7 +368,7 @@ Cada flujo describe el recorrido completo, los actores, las validaciones y los c
 - Un equipo sancionado queda en podio: se aplica la sanción antes de publicar.
 - La temporada se cancela: no hay premios y se informa.
 
-**Resultado:** temporada cerrada, palmarés publicado y nueva temporada lista.
+**Resultado:** temporada cerrada, podios publicados y nueva temporada lista.
 
 ---
 

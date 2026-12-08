@@ -62,7 +62,7 @@ Este documento ordena las reglas de la especificación original y agrega las que
 | RN-B12 | PROPUESTO | Un equipo por debajo del plantel mínimo queda `incompleto` y no puede jugar partidos oficiales hasta regularizar. |
 | RN-B13 | PROPUESTO | Un jugador solo puede tener una membresía activa. Puede jugar como invitado en partidos puntuales, pero no pertenecer a dos planteles. |
 | RN-B14 | PROPUESTO | El nombre y el logo se pueden cambiar una vez por temporada, salvo error manifiesto o sanción. |
-| RN-B15 | PROPUESTO | El equipo conserva su identidad y palmarés aunque cambie de plantel. |
+| RN-B15 | PROPUESTO | El equipo conserva su identidad y podios aunque cambie de plantel. |
 | RN-B16 | PROPUESTO | Un equipo no puede participar en dos torneos oficiales simultáneos con planteles distintos. |
 
 ---
@@ -158,15 +158,15 @@ Capitán A carga resultado
 | RN-F06 | PROPUESTO | Para cobrar premio o insignia de podio al cierre se requieren al menos 5 partidos oficiales validados. |
 | RN-F07 | PROPUESTO | Al cierre: se congelan resultados, se calculan premios, se publican y se crea la nueva temporada. |
 | RN-F08 | PROPUESTO | La tabla es por temporada; no se acumula entre temporadas. |
-| RN-F09 | PROPUESTO | Los iconos de líderes son dinámicos; el palmarés es permanente. |
+| RN-F09 | PROPUESTO | Los iconos de líderes son dinámicos; los podios son permanentes. |
 | RN-F10 | PROPUESTO | Un equipo desafiliado conserva su historial, pero no aparece en la tabla activa. |
 | RN-F11 | DECISIÓN | ¿El fair play suma puntos a la tabla? Recomendado: no. Es un indicador separado. |
 | RN-F12 | PROPUESTO | Los partidos jugados antes del inicio o después del cierre no cuentan para esa temporada. |
 | RN-F13 | PROPUESTO | Si la temporada se cancela antes de tiempo, no se otorgan podios y se informa el motivo. |
-| RN-F14 | PROPUESTO | El palmarés guarda temporada, puesto, puntos, partidos jugados y nombre del torneo. |
+| RN-F14 | PROPUESTO | El podio guarda temporada, puesto, puntos, partidos jugados y nombre del torneo. |
 | RN-F15 | PROPUESTO | Si un equipo se retira, se mantienen los partidos jugados y los pendientes se dan por perdidos 3-0. El equipo queda fuera de la temporada y no recibe premios. |
 
-**Nota sobre los iconos:** el icono de líder es un estado vivo de la tabla y se muestra a partir de 5 partidos oficiales validados. Al cerrar la temporada se convierte en un logro permanente en el palmarés. No se deben mezclar ambos conceptos.
+**Nota sobre los iconos:** el icono de líder es un estado vivo de la tabla y se muestra a partir de 5 partidos oficiales validados. Al cerrar la temporada se convierte en un logro permanente en el podio. No se deben mezclar ambos conceptos.
 
 ---
 
@@ -394,7 +394,7 @@ Ventana abierta
 | RN-P08 | PROPUESTO | Si un equipo se retira, se mantienen los partidos jugados y los pendientes se dan por perdidos 3-0. Queda fuera de premios. |
 | RN-P09 | PROPUESTO | Si un equipo es expulsado por sanción grave, la resolución puede anular sus resultados con fundamento. |
 | RN-P10 | PROPUESTO | Si persiste el empate en el 1.º puesto, administración puede organizar una final de desempate. No suma puntos de temporada. El ganador es campeón y el perdedor queda 2.º. Si termina empatada, se define por penales. Si no se organiza, se comparte el título. |
-| RN-P11 | PROPUESTO | Insignia de top 3 en vivo y palmarés al cierre: mínimo 5 partidos oficiales validados. |
+| RN-P11 | PROPUESTO | Insignia de top 3 en vivo y podios al cierre: mínimo 5 partidos oficiales validados. |
 | RN-P12 | PROPUESTO | Los torneos especiales tienen tabla y puntos propios; no afectan la temporada regular. |
 | RN-P13 | PROPUESTO | El fair play no suma puntos; se usa como criterio de desempate. |
 

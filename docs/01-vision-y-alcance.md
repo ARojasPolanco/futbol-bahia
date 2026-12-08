@@ -4,7 +4,7 @@
 
 Fútbol Bahía organiza la liga amateur de fútbol de Bahía Blanca. No es solo un fixture: es la infraestructura para que un capitán arme su equipo, consiga rival, reserve una cancha, cargue el resultado y compita en una tabla con reglas y consecuencias.
 
-El atractivo principal es la **temporada de 6 meses**: cada partido ganado suma 3 puntos, el empate suma 1 y la derrota 0. Los tres primeros de la tabla llevan un icono especial en su perfil mientras dura la temporada. Al cerrar, el palmarés queda en el perfil del equipo. Cada 3 meses se abre una ventana de traspasos de una semana.
+El atractivo principal es la **temporada de 6 meses**: cada partido ganado suma 3 puntos, el empate suma 1 y la derrota 0. Los tres primeros de la tabla llevan un icono especial en su perfil mientras dura la temporada. Al cerrar, los podios quedan en el perfil del equipo. Cada 3 meses se abre una ventana de traspasos de una semana.
 
 La plataforma tiene tres públicos:
 
@@ -164,7 +164,7 @@ La oportunidad no es "otra app de fútbol", sino **la liga con reglas y reputaci
 ```
 Registro → Equipo → Plantel → Partido → Turno → Confirmación
    → Juego → Resultado → Confirmación/Disputa → Tabla
-   → Temporada → Palmarés → Reset
+   → Temporada → Podios → Reset
 ```
 
 ### Loop del jugador libre
@@ -205,13 +205,13 @@ Reporte → Notificación → Respuesta → Revisión de soporte
 | Módulo | MVP | V1 | V2 |
 |---|---|---|---|
 | Cuentas y perfiles | Registro, login, perfil deportivo con nombre de jugador, 3 fotos, puntos fuertes y estadísticas, búsqueda por `usuario#hashtag` | Verificación de teléfono, privacidad avanzada | SSO, integraciones |
-| Equipos | Creación, logo, plantel, capitán y subcapitán | Historial, palmarés, estadísticas avanzadas | — |
+| Equipos | Creación, logo, plantel, capitán y subcapitán | Historial, podios, estadísticas avanzadas | — |
 | Invitaciones | Usuarios existentes y links de registro | Invitaciones masivas | — |
 | Jugadores libres | Perfil, disponibilidad, invitación a partidos | Reputación y calificaciones | Matchmaking automático |
 | Partidos | Abiertos y dirigidos, postulaciones, confirmación | Reprogramación, cancelación avanzada | Sugerencia de rivales |
 | Canchas | Perfiles cargados a mano y reserva externa | Panel para complejos | Integración con sistemas de reservas |
 | Resultados | Carga, confirmación, disputa y corrección auditada | Evidencia multimedia | — |
-| Temporada y tabla | Tabla en vivo, badges, palmarés, reset | — | — |
+| Temporada y tabla | Tabla en vivo, badges, podios, reset | — | — |
 | Goles y estadísticas | Carga, validación, goleadores, stats de equipo | Asistencias, MVP, gráficos | — |
 | Traspasos | — | Ventanas, consentimiento, límites | Compensaciones |
 | Reportes y sanciones | Reporte, notificación, respuesta, sanción, apelación básica | SLAs, reincidencia, panel avanzado | — |
@@ -294,13 +294,13 @@ Reporte → Notificación → Respuesta → Revisión de soporte
 | **Partido oficial** | Partido que cumple las condiciones para sumar a la tabla de la temporada. |
 | **Postulación** | Solicitud de un equipo para jugar un partido con invitación abierta. |
 | **Turno** | Franja de fecha y hora que el equipo reserva con el complejo. La plataforma no la garantiza ni la bloquea. |
-| **Temporada** | Ciclo de 6 meses con tabla propia y palmarés al cierre. |
+| **Temporada** | Ciclo de 6 meses con tabla propia y podios al cierre. |
 | **Ventana de traspasos** | Semana cada 3 meses en la que se pueden concretar cambios de equipo. |
 | **Orden de traspaso** | Inicio formal de una negociación de pase de un jugador. |
 | **Reporte** | Denuncia de un capitán contra otro equipo o jugador por un hecho concreto. |
 | **Sanción** | Consecuencia aplicada por soporte: advertencia, suspensión, pérdida de puntos o restricción. |
 | **Fair play** | Indicador de conducta deportiva; no reemplaza los puntos de la tabla. |
-| **Palmarés** | Historial de posiciones y logros de un equipo al cierre de cada temporada. |
+| **Podios** | Historial de posiciones y logros de un equipo al cierre de cada temporada. |
 | **Nombre de usuario#hashtag** | Identificador único para buscar y mencionar a una persona dentro de la plataforma. No es el nombre visible en el perfil. |
 | **Nombre de jugador** | Nombre visible en el perfil, las tarjetas, los goleadores y las estadísticas. No es único. |
 | **Puntos fuertes** | Hasta 3 características deportivas que define el capitán del equipo. No son estadísticas ni calificaciones. |

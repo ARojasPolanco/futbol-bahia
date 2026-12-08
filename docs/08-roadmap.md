@@ -102,7 +102,7 @@ Que la liga sea operable y confiable: tabla, reportes, sanciones, notificaciones
 
 ### Alcance
 
-- E08 Temporada, tabla y palmarés.
+- E08 Temporada, tabla y podios.
 - E09 Goles y estadísticas.
 - E10 Reportes, sanciones y apelaciones.
 - E11 Notificaciones.

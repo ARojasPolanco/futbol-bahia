@@ -151,7 +151,7 @@ El perfil público se ordena así:
 2. **Carrusel:** hasta 3 fotos con la portada primero.
 3. **Tarjetas de estadísticas:** PJ, goles, promedio, temporadas.
 4. **Temporada actual:** equipo, partidos, goles y posición.
-5. **Historial:** partidos validados y palmarés.
+5. **Historial:** partidos validados y podios.
 6. **Insignias y logros:** top 3, goleador, fair play y torneos.
 7. **Acciones:** invitar a un partido, invitar al equipo o compartir el perfil, según permisos.
 
@@ -201,4 +201,4 @@ El perfil público se ordena así:
 | Carrusel de 3 fotos y moderación | E01 — Identidad y perfiles | E1 |
 | Puntos fuertes definidos por el capitán | E02 — Equipos y plantel | E2 |
 | Estadísticas del jugador y perfil público | E09 — Goles y estadísticas | E4 |
-| Historial, insignias y palmarés en el perfil | E08 / E09 | E4 |
+| Historial, insignias y podios en el perfil | E08 / E09 | E4 |
