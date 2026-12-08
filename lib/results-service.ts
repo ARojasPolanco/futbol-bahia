@@ -1,12 +1,14 @@
 import { and, asc, desc, eq, lt } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  matchEvents,
   matchResults,
   matches,
   pointEntries,
   seasonAwards,
   seasons,
   teams,
+  users,
 } from "@/db/schema";
 import {
   AUTO_CONFIRM_HOURS,
@@ -16,6 +18,7 @@ import {
   getResultPoints,
 } from "@/lib/result";
 import { TEAM_FORMATS } from "@/lib/team";
+import { buildScorers } from "@/lib/scorers";
 
 export async function getActiveSeason() {
   const [season] = await db
@@ -295,4 +298,32 @@ export async function getTeamAwards(teamId: string) {
     points: row.award.points,
     played: row.award.played,
   }));
+}
+
+export async function getTopScorers(seasonId: string, format: string) {
+  const rows = await db
+    .select({
+      playerId: matchEvents.playerId,
+      playerName: users.name,
+      username: users.username,
+      teamId: matchEvents.teamId,
+      teamName: teams.name,
+      teamSlug: teams.slug,
+      type: matchEvents.type,
+    })
+    .from(matchEvents)
+    .innerJoin(matches, eq(matchEvents.matchId, matches.id))
+    .innerJoin(users, eq(matchEvents.playerId, users.id))
+    .innerJoin(teams, eq(matchEvents.teamId, teams.id))
+    .where(
+      and(
+        eq(matches.seasonId, seasonId),
+        eq(matches.format, format),
+        eq(matches.isOfficial, true),
+        eq(matches.status, "validated"),
+        eq(matchEvents.type, "goal"),
+      ),
+    );
+
+  return buildScorers(rows);
 }

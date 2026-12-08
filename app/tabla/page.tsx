@@ -34,6 +34,7 @@ export default async function StandingsPage({
           <span className="brand">Fútbol Bahía</span>
           <nav className="topbar-nav">
             <Link href="/partidos">Partidos</Link>
+            <Link href="/goleadores">Goleadores</Link>
             <Link href="/podios">Podios</Link>
             <Link href="/equipo">Mi equipo</Link>
             <Link href="/cuenta">Mi cuenta</Link>
@@ -61,6 +62,7 @@ export default async function StandingsPage({
         <nav className="topbar-nav">
           <Link href="/partidos">Partidos</Link>
           <Link href="/canchas">Canchas</Link>
+          <Link href="/goleadores">Goleadores</Link>
           <Link href="/podios">Podios</Link>
           <Link href="/equipo">Mi equipo</Link>
           <Link href="/cuenta">Mi cuenta</Link>

@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, ne, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, ne, or } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
@@ -220,10 +220,42 @@ export default async function MatchPage({
       operatorTeamId !== result.submittedByTeamId,
   );
 
+  const teamIdsForPlayers = [match.creatorTeamId];
+  if (match.opponentTeamId) {
+    teamIdsForPlayers.push(match.opponentTeamId);
+  }
+  const resultPlayers = canSubmitResult
+    ? await db
+        .select({
+          id: users.id,
+          name: users.name,
+          teamId: teamMemberships.teamId,
+        })
+        .from(teamMemberships)
+        .innerJoin(users, eq(teamMemberships.userId, users.id))
+        .where(
+          and(
+            inArray(teamMemberships.teamId, teamIdsForPlayers),
+            eq(teamMemberships.status, "active"),
+          ),
+        )
+    : [];
+  const homePlayers = resultPlayers
+    .filter((player) => player.teamId === match.creatorTeamId)
+    .map((player) => ({
+      id: player.id,
+      name: player.name ?? "Jugador",
+    }));
+  const awayPlayers = resultPlayers
+    .filter((player) => player.teamId === match.opponentTeamId)
+    .map((player) => ({
+      id: player.id,
+      name: player.name ?? "Jugador",
+    }));
+
   const pendingDirectInvites = directInvites.filter(
     (item) => item.invite.status === "pending",
-  );
-  const pendingPlayerInvites = playerInvites.filter(
+  );  const pendingPlayerInvites = playerInvites.filter(
     (item) =>
       item.invite.teamId === operatorTeamId &&
       item.invite.status === "pending",
@@ -372,6 +404,8 @@ export default async function MatchPage({
             matchId={match.id}
             homeTeamName={creatorTeam.name}
             awayTeamName={opponentTeam?.name ?? "Rival"}
+            homePlayers={homePlayers}
+            awayPlayers={awayPlayers}
           />
         ) : match.status === "confirmed" ? (
           <p className="muted">

@@ -33,6 +33,7 @@ export default async function AdminSeasonPage() {
         <span className="brand">Fútbol Bahía</span>
         <nav className="topbar-nav">
           <Link href="/tabla">Tabla</Link>
+          <Link href="/goleadores">Goleadores</Link>
           <Link href="/podios">Podios</Link>
           <Link href="/admin/canchas">Canchas</Link>
           <Link href="/admin/temporada">Temporada</Link>

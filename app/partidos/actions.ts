@@ -1,12 +1,13 @@
 "use server";
 
-import { and, eq, ne, or } from "drizzle-orm";
+import { and, eq, inArray, ne, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
 import {
   matchApplications,
+  matchEvents,
   matchGuests,
   matchInvites,
   matchPlayerInvites,
@@ -29,6 +30,7 @@ import {
   getActiveSeason,
 } from "@/lib/results-service";
 import { validateResultInput } from "@/lib/result";
+import { validateGoalAttribution } from "@/lib/scorers";
 
 export type MatchFormState = {
   error: string;
@@ -1278,17 +1280,165 @@ export async function submitResult(
     return { error: "Este partido ya tiene un resultado cargado." };
   }
 
-  await db.insert(matchResults).values({
-    matchId: match.id,
-    submittedBy: session.user.id,
-    submittedByTeamId: operatorTeamId,
-    homeScore: Math.round(homeScore),
-    awayScore: Math.round(awayScore),
-    status: "pending",
+  const homeGoals = new Map<string, number>();
+  const awayGoals = new Map<string, number>();
+
+  for (const [key, rawValue] of formData.entries()) {
+    if (
+      typeof rawValue !== "string" ||
+      (!key.startsWith("homeGoal:") && !key.startsWith("awayGoal:"))
+    ) {
+      continue;
+    }
+
+    const goals = Number(rawValue);
+
+    if (!Number.isInteger(goals) || goals < 0 || goals > 99) {
+      return {
+        error:
+          "Los goles por jugador deben ser números enteros entre 0 y 99.",
+      };
+    }
+
+    if (goals > 0) {
+      const playerId = key.slice(key.indexOf(":") + 1);
+      const target = key.startsWith("homeGoal:") ? homeGoals : awayGoals;
+
+      target.set(playerId, goals);
+    }
+  }
+
+  const homeOwnGoals = Number(formData.get("homeOwnGoals") ?? 0);
+  const awayOwnGoals = Number(formData.get("awayOwnGoals") ?? 0);
+
+  if (
+    !Number.isInteger(homeOwnGoals) ||
+    !Number.isInteger(awayOwnGoals) ||
+    homeOwnGoals < 0 ||
+    awayOwnGoals < 0 ||
+    homeOwnGoals > 99 ||
+    awayOwnGoals > 99
+  ) {
+    return { error: "Los autogoles deben ser enteros entre 0 y 99." };
+  }
+
+  const selectedPlayerIds = [
+    ...homeGoals.keys(),
+    ...awayGoals.keys(),
+  ];
+
+  if (selectedPlayerIds.length > 0) {
+    const memberships = await db
+      .select({
+        userId: teamMemberships.userId,
+        teamId: teamMemberships.teamId,
+      })
+      .from(teamMemberships)
+      .where(
+        and(
+          eq(teamMemberships.status, "active"),
+          inArray(teamMemberships.userId, selectedPlayerIds),
+        ),
+      );
+    const teamByPlayer = new Map(
+      memberships.map((row) => [row.userId, row.teamId]),
+    );
+
+    for (const playerId of homeGoals.keys()) {
+      if (teamByPlayer.get(playerId) !== match.creatorTeamId) {
+        return {
+          error: "Uno de los goleadores no pertenece al equipo local.",
+        };
+      }
+    }
+
+    for (const playerId of awayGoals.keys()) {
+      if (teamByPlayer.get(playerId) !== match.opponentTeamId) {
+        return {
+          error: "Uno de los goleadores no pertenece al equipo visitante.",
+        };
+      }
+    }
+  }
+
+  type NewMatchEvent = {
+    matchId: string;
+    teamId: string;
+    playerId: string | null;
+    type: "goal" | "own_goal";
+  };
+  const goalEvents: NewMatchEvent[] = [];
+
+  for (const [playerId, goals] of homeGoals) {
+    for (let index = 0; index < goals; index += 1) {
+      goalEvents.push({
+        matchId: match.id,
+        teamId: match.creatorTeamId,
+        playerId,
+        type: "goal",
+      });
+    }
+  }
+
+  for (const [playerId, goals] of awayGoals) {
+    for (let index = 0; index < goals; index += 1) {
+      goalEvents.push({
+        matchId: match.id,
+        teamId: match.opponentTeamId,
+        playerId,
+        type: "goal",
+      });
+    }
+  }
+
+  for (let index = 0; index < homeOwnGoals; index += 1) {
+    goalEvents.push({
+      matchId: match.id,
+      teamId: match.opponentTeamId,
+      playerId: null,
+      type: "own_goal",
+    });
+  }
+
+  for (let index = 0; index < awayOwnGoals; index += 1) {
+    goalEvents.push({
+      matchId: match.id,
+      teamId: match.creatorTeamId,
+      playerId: null,
+      type: "own_goal",
+    });
+  }
+
+  const attributionError = validateGoalAttribution(
+    match.creatorTeamId,
+    match.opponentTeamId,
+    homeScore,
+    awayScore,
+    goalEvents,
+  );
+
+  if (attributionError) {
+    return { error: attributionError };
+  }
+
+  await db.transaction(async (tx) => {
+    await tx.insert(matchResults).values({
+      matchId: match.id,
+      submittedBy: session.user.id,
+      submittedByTeamId: operatorTeamId,
+      homeScore: Math.round(homeScore),
+      awayScore: Math.round(awayScore),
+      status: "pending",
+    });
+
+    if (goalEvents.length > 0) {
+      await tx.insert(matchEvents).values(goalEvents);
+    }
   });
 
   revalidatePath(`/partidos/${match.id}`);
   revalidatePath("/tabla");
+  revalidatePath("/goleadores");
 
   return {
     error: "",
