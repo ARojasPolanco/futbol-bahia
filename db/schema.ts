@@ -438,3 +438,35 @@ export const pointEntries = pgTable(
     index("point_entries_status_idx").on(table.status),
   ],
 );
+
+export const seasonAwards = pgTable(
+  "season_awards",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    seasonId: uuid("season_id")
+      .notNull()
+      .references(() => seasons.id, { onDelete: "cascade" }),
+    format: text("format").notNull(),
+    position: integer("position").notNull(),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    teamName: text("team_name").notNull(),
+    teamSlug: text("team_slug").notNull(),
+    played: integer("played").notNull(),
+    points: integer("points").notNull(),
+    goalDifference: integer("goal_difference").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("season_awards_season_format_position_unique").on(
+      table.seasonId,
+      table.format,
+      table.position,
+    ),
+    index("season_awards_season_idx").on(table.seasonId),
+    index("season_awards_team_idx").on(table.teamId),
+  ],
+);
