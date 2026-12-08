@@ -283,7 +283,7 @@ Que un equipo consiga rival con cancha, fecha, hora, precio y condiciones.
 
 ## 7. Etapa 4 — Resultados, puntos y tabla (2 semanas)
 
-**Estado:** E4.1 y E4.2 implementados: temporada activa, carga de resultado, confirmación, auto-confirmación a las 48 h, libro de puntos, tabla, divisiones F5/F7/F9/F11, copas de oro/plata/bronce, cierre de temporada con podios por formato, posiciones por formato en el perfil del equipo, tabla de goleadores, disputas con resolución administrativa y estado oficial/amistoso. Pendiente: correcciones versionadas y final de desempate.
+**Estado:** E4.1 y E4.2 implementados: temporada activa, carga de resultado, confirmación, auto-confirmación a las 48 h, libro de puntos, tabla, divisiones F5/F7/F9/F11, copas de oro/plata/bronce, cierre de temporada con podios por formato, posiciones por formato en el perfil del equipo, tabla de goleadores, estadísticas de jugador, disputas con resolución administrativa, correcciones versionadas y estado oficial/amistoso. Pendiente: final de desempate opcional.
 
 ### Objetivo
 

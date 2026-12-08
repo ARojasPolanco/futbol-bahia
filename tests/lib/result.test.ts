@@ -8,6 +8,7 @@ import {
   validateResultInput,
   DISPUTE_RESOLUTION_LABELS,
   RESULT_STATUS_LABELS,
+  RESULT_VERSION_LABELS,
 } from "@/lib/result";
 
 describe("result", () => {
@@ -116,6 +117,7 @@ describe("result", () => {
     expect(DISPUTE_RESOLUTION_LABELS.upheld).toBe("Resultado validado");
     expect(DISPUTE_RESOLUTION_LABELS.corrected).toBe("Resultado corregido");
     expect(DISPUTE_RESOLUTION_LABELS.annulled).toBe("Partido anulado");
+    expect(RESULT_VERSION_LABELS.corrected).toBe("Corregido");
   });
 });
 

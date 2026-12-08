@@ -1,7 +1,7 @@
 # E4 — Resultados, puntos, tabla y podios
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato, copas de podio, cierre de temporada, podios por formato, tabla de goleadores y resolución de disputas.
+**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato, copas de podio, cierre de temporada, podios por formato, tabla de goleadores, resolución de disputas, correcciones versionadas y estadísticas de jugador.
 
 ## Tests de componente y unidad
 
@@ -86,6 +86,38 @@ Los goles de invitados y los autogoles no suman en la tabla individual. El formu
 6. `/tabla?formato=F5` mostró a Bahía FC con **19 puntos** y Atlético Prueba con **10**.
 
 La carga de evidencia usa Cloudinary. En este entorno solo está el nombre del cloud, sin API key ni secret, así que la prueba se hizo sin archivo adjunto. El formulario y el campo `disputeEvidenceUrl` quedan listos para cuando estén las credenciales.
+
+### Correcciones versionadas
+
+1. Se abrió `/admin/resultados`.
+2. Se corrigió el partido **Bahía FC vs Atlético Prueba** de **1-1** a **2-1** con motivo “el acta marca 2-1”.
+3. Se corrigió otra vez a **1-1** con motivo “se revisa el video”.
+4. La tabla se recalculó en cada corrección.
+5. La página del partido mostró el historial:
+   - **v1**: 2-1, corregido, con motivo y fecha.
+   - **v2**: 1-1, corregido, con motivo y fecha.
+
+Cada versión guarda marcador, estado, motivo, autor y fecha.
+
+### Estadísticas de jugador
+
+1. Al cargar un resultado se marcan los jugadores que jugaron.
+2. Se abrió `/jugadores/perfil_prueba`.
+3. Se mostró:
+   - **3 partidos jugados**.
+   - **2 goles**.
+   - **0,67 goles por partido**.
+   - Últimos partidos con rival, formato, fecha y marcador.
+
+Los PJ salen de los jugadores marcados en partidos oficiales validados. Los goles salen de los eventos de gol.
+
+### Auto-confirmación a las 48 horas
+
+1. Se creó un resultado **pendiente** con fecha de envío de hace **49 horas**.
+2. Se abrió `/tabla`, que ejecuta la auto-confirmación.
+3. El resultado pasó a **Confirmado**.
+4. El partido pasó a **Validado**.
+5. Se crearon los puntos y la **v1** del resultado.
 
 ### Tabla
 
@@ -222,13 +254,22 @@ Para dejar la demo con una temporada activa y los podios visibles, el cierre se 
 
 ![Tabla después de la disputa](15-tabla-post-disputa.jpeg)
 
+### 16. Historial de versiones de un resultado
+
+![Historial de versiones](16-historial-versiones.jpeg)
+
+### 17. Estadísticas del jugador
+
+![Estadísticas del jugador](17-estadisticas-jugador.jpeg)
+
+### 18. Auto-confirmación a las 48 horas
+
+![Auto-confirmación](18-auto-confirmacion.jpeg)
+
 ## Pendientes de E4
 
-- Correcciones administrativas versionadas.
-- Final de desempate para el 1.º puesto.
-- Prueba manual de auto-confirmación a las 48 horas.
+- Final de desempate para el 1.º puesto (opcional según la decisión de producto).
 - Prueba manual de carga de evidencia con Cloudinary configurado.
-- Estadísticas de jugador (PJ, promedio e historial).
 - Carga real de F9 y F11.
 
 ## Cómo reproducirlo

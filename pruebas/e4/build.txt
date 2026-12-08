@@ -4,17 +4,17 @@
 
 Ôû▓ Next.js 16.5.1 (Turbopack)
 - Environments: .env.local
-Ô£ô Running next.config.ts took 45ms
+Ô£ô Running next.config.ts took 44ms
 - Experiments (use with caution):
   ┬À serverActions
 
   Creating an optimized production build ...
-Ô£ô Compiled successfully in 4.5s
+Ô£ô Compiled successfully in 922ms
   Running TypeScript ...
-  Finished TypeScript in 4.4s ...
+  Finished TypeScript in 5.1s ...
   Collecting page data using 15 workers ...
   Generating static pages using 15 workers (0/3) ...
-Ô£ô Generating static pages using 15 workers (3/3) in 171ms
+Ô£ô Generating static pages using 15 workers (3/3) in 205ms
   Finalizing page optimization ...
 
 Route (app)
@@ -22,6 +22,7 @@ Route (app)
 Ôö£ Ôùï /_not-found
 Ôö£ ãÆ /admin/canchas
 Ôö£ ãÆ /admin/disputas
+Ôö£ ãÆ /admin/resultados
 Ôö£ ãÆ /admin/temporada
 Ôö£ ãÆ /api/auth/[...nextauth]
 Ôö£ ãÆ /api/health

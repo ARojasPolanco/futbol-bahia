@@ -45,9 +45,14 @@ describe("ResultForm", () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Jugador Uno")).toHaveAttribute(
       "name",
+      "homePlayed:player-1",
+    );
+    expect(screen.getByLabelText("Jugador Uno")).toBeChecked();
+    expect(screen.getByLabelText("Goles de Jugador Uno")).toHaveAttribute(
+      "name",
       "homeGoal:player-1",
     );
-    expect(screen.getByLabelText("Jugador Tres")).toHaveAttribute(
+    expect(screen.getByLabelText("Goles de Jugador Tres")).toHaveAttribute(
       "name",
       "awayGoal:player-3",
     );
