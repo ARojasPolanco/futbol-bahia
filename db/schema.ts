@@ -389,6 +389,13 @@ export const matchResults = pgTable(
       .notNull(),
     confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
     disputeReason: text("dispute_reason"),
+    disputeEvidenceUrl: text("dispute_evidence_url"),
+    resolution: text("resolution"),
+    resolutionNote: text("resolution_note"),
+    resolvedBy: uuid("resolved_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
