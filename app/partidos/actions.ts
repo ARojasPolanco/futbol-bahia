@@ -12,6 +12,7 @@ import {
   matchPlayerInvites,
   matchResults,
   matches,
+  teamFormats,
   teamMemberships,
   teams,
   users,
@@ -22,6 +23,7 @@ import {
   isWithinMatchCutoff,
   validateMatchInput,
 } from "@/lib/match";
+import { getTeamLimits } from "@/lib/team";
 import {
   confirmResultById,
   getActiveSeason,
@@ -163,16 +165,57 @@ async function hasTeamConflict(
   });
 }
 
-async function areBothTeamsActive(teamAId: string, teamBId: string) {
-  const rows = await db
-    .select()
-    .from(teams)
-    .where(or(eq(teams.id, teamAId), eq(teams.id, teamBId)));
+async function getActiveTeamMemberCount(teamId: string) {
+  const members = await db
+    .select({ id: teamMemberships.id })
+    .from(teamMemberships)
+    .where(
+      and(
+        eq(teamMemberships.teamId, teamId),
+        eq(teamMemberships.status, "active"),
+      ),
+    );
 
-  return (
-    rows.length === 2 &&
-    rows.every((team) => team.status === "active")
-  );
+  return members.length;
+}
+
+async function isTeamEnrolledInFormat(teamId: string, format: string) {
+  const [row] = await db
+    .select({ id: teamFormats.id })
+    .from(teamFormats)
+    .where(
+      and(
+        eq(teamFormats.teamId, teamId),
+        eq(teamFormats.format, format),
+        eq(teamFormats.status, "active"),
+      ),
+    )
+    .limit(1);
+
+  return Boolean(row);
+}
+
+async function areBothTeamsEligibleForFormat(
+  teamAId: string,
+  teamBId: string,
+  format: string,
+) {
+  const [teamA, teamB] = await Promise.all([
+    isTeamEnrolledInFormat(teamAId, format),
+    isTeamEnrolledInFormat(teamBId, format),
+  ]);
+
+  if (!teamA || !teamB) {
+    return false;
+  }
+
+  const [countA, countB] = await Promise.all([
+    getActiveTeamMemberCount(teamAId),
+    getActiveTeamMemberCount(teamBId),
+  ]);
+  const limits = getTeamLimits(format);
+
+  return countA >= limits.min && countB >= limits.min;
 }
 
 async function getOperatorTeamForMatch(
@@ -256,6 +299,12 @@ export async function createMatch(
 
   if (validationError) {
     return { error: validationError };
+  }
+
+  if (!(await isTeamEnrolledInFormat(team.id, input.format))) {
+    return {
+      error: `El equipo no está habilitado para competir en ${input.format}.`,
+    };
   }
 
   const [venue] = await db
@@ -348,6 +397,12 @@ export async function applyToMatch(
     return { error: "No podés postular a tu propio equipo." };
   }
 
+  if (!(await isTeamEnrolledInFormat(membership.teamId, match.format))) {
+    return {
+      error: `El equipo no está habilitado para competir en ${match.format}.`,
+    };
+  }
+
   if (isWithinMatchCutoff(match.scheduledAt, 3)) {
     return { error: "El partido está a menos de 3 horas. Ya no se puede postular." };
   }
@@ -437,9 +492,10 @@ export async function acceptApplication(formData: FormData) {
     redirect(`/partidos/${match.id}?error=conflict`);
   }
 
-  const isOfficial = await areBothTeamsActive(
+  const isOfficial = await areBothTeamsEligibleForFormat(
     match.creatorTeamId,
     application.applicantTeamId,
+    match.format,
   );
 
   await db.transaction(async (tx) => {
@@ -670,6 +726,12 @@ export async function sendMatchInvite(
     return { error: "El equipo invitado no puede jugar en este momento." };
   }
 
+  if (!(await isTeamEnrolledInFormat(invitedTeam.id, match.format))) {
+    return {
+      error: `El equipo invitado no compite en ${match.format}.`,
+    };
+  }
+
   if (
     await hasTeamConflict(
       invitedTeam.id,
@@ -775,9 +837,10 @@ export async function acceptMatchInvite(formData: FormData) {
     redirect("/invitaciones?error=conflict");
   }
 
-  const isOfficial = await areBothTeamsActive(
+  const isOfficial = await areBothTeamsEligibleForFormat(
     match.creatorTeamId,
     invite.invitedTeamId,
+    match.format,
   );
 
   await db.transaction(async (tx) => {

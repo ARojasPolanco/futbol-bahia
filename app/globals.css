@@ -552,6 +552,32 @@ input[type="file"] {
   margin-top: 20px;
 }
 
+.format-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 16px;
+}
+
+.format-tab {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.format-tab:hover {
+  border-color: var(--accent);
+}
+
+.format-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b1712;
+}
+
 .table-panel {
   overflow: hidden;
 }

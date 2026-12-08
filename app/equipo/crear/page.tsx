@@ -55,6 +55,7 @@ export default async function CreateTeamPage() {
           defaults={{
             name: "",
             format: "",
+            formats: [],
             zone: "",
             logoUrl: null,
             cloudinaryConfigured: isCloudinaryConfigured(),

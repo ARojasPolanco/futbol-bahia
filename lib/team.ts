@@ -1,6 +1,7 @@
 export const TEAM_FORMATS = {
   F5: { min: 5, max: 10 },
   F7: { min: 7, max: 12 },
+  F9: { min: 9, max: 15 },
   F11: { min: 11, max: 18 },
 } as const;
 
@@ -42,6 +43,22 @@ export function getTeamStatus(
 
 export function canAddMember(format: string, memberCount: number): boolean {
   return memberCount < getTeamLimits(format).max;
+}
+
+export function normalizeTeamFormats(values: string[]): string[] {
+  return Array.from(
+    new Set(values.filter((value) => isTeamFormat(value))),
+  );
+}
+
+export function validateTeamFormats(values: string[]): string | null {
+  const formats = normalizeTeamFormats(values);
+
+  if (formats.length === 0) {
+    return "Elegí al menos un formato.";
+  }
+
+  return null;
 }
 
 export function normalizeTeamName(value: string): string {

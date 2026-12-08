@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { db } from "@/db";
 import {
   invitations,
+  teamFormats,
   teamMemberships,
   teams,
   users,
@@ -18,8 +19,10 @@ import {
   getTeamLimits,
   getTeamStatus,
   normalizeInviteCode,
+  normalizeTeamFormats,
   normalizeTeamName,
   slugifyTeamName,
+  validateTeamFormats,
   validateTeamInput,
 } from "@/lib/team";
 
@@ -170,6 +173,18 @@ export async function createTeam(
     return { error: validationError };
   }
 
+  const selectedFormats = normalizeTeamFormats(
+    formData.getAll("formats").map((value) => String(value)),
+  );
+  const formats = Array.from(
+    new Set([input.format, ...selectedFormats]),
+  );
+  const formatsError = validateTeamFormats(formats);
+
+  if (formatsError) {
+    return { error: formatsError };
+  }
+
   let logoUrl: string | undefined;
   const logo = formData.get("logo");
 
@@ -218,6 +233,14 @@ export async function createTeam(
       role: "captain",
       status: "active",
     });
+
+    await tx.insert(teamFormats).values(
+      formats.map((format) => ({
+        teamId: team.id,
+        format,
+        status: "active",
+      })),
+    );
   });
 
   revalidatePath("/equipo");
@@ -250,6 +273,18 @@ export async function updateTeam(
 
   if (validationError) {
     return { error: validationError };
+  }
+
+  const selectedFormats = normalizeTeamFormats(
+    formData.getAll("formats").map((value) => String(value)),
+  );
+  const formats = Array.from(
+    new Set([input.format, ...selectedFormats]),
+  );
+  const formatsError = validateTeamFormats(formats);
+
+  if (formatsError) {
+    return { error: formatsError };
   }
 
   const [team] = await db
@@ -295,18 +330,32 @@ export async function updateTeam(
   const memberCount = await getMemberCount(team.id);
   const status = getTeamStatus(input.format, memberCount, team.status);
 
-  await db
-    .update(teams)
-    .set({
-      name: input.name,
-      slug,
-      format: input.format,
-      zone: input.zone,
-      logoUrl,
-      status,
-      updatedAt: new Date(),
-    })
-    .where(eq(teams.id, team.id));
+  await db.transaction(async (tx) => {
+    await tx
+      .update(teams)
+      .set({
+        name: input.name,
+        slug,
+        format: input.format,
+        zone: input.zone,
+        logoUrl,
+        status,
+        updatedAt: new Date(),
+      })
+      .where(eq(teams.id, team.id));
+
+    await tx
+      .delete(teamFormats)
+      .where(eq(teamFormats.teamId, team.id));
+
+    await tx.insert(teamFormats).values(
+      formats.map((format) => ({
+        teamId: team.id,
+        format,
+        status: "active",
+      })),
+    );
+  });
 
   revalidatePath("/equipo");
   revalidatePath(`/equipos/${slug}`);

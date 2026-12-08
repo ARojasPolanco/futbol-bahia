@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { teamMemberships, teams, venues } from "@/db/schema";
+import { teamFormats, teamMemberships, teams, venues } from "@/db/schema";
 import { MatchForm } from "@/components/match-form";
 import { isVenueAdmin } from "@/lib/admin";
 import { createMatch } from "../actions";
@@ -50,6 +50,11 @@ export default async function CreateMatchPage() {
     .select()
     .from(venues)
     .where(eq(venues.status, "active"));
+  const teamFormatRows = await db
+    .select({ format: teamFormats.format })
+    .from(teamFormats)
+    .where(eq(teamFormats.teamId, team.id));
+  const allowedFormats = teamFormatRows.map((row) => row.format);
 
   return (
     <main className="shell narrow">
@@ -70,7 +75,17 @@ export default async function CreateMatchPage() {
         </p>
       ) : null}
 
-      {venueList.length === 0 ? (
+      {allowedFormats.length === 0 ? (
+        <section className="panel">
+          <p className="muted">
+            El equipo no tiene formatos habilitados. Editá el equipo para
+            elegir al menos uno.
+          </p>
+          <Link className="button primary" href="/equipo/editar">
+            Editar equipo
+          </Link>
+        </section>
+      ) : venueList.length === 0 ? (
         <section className="panel">
           <p className="muted">Todavía no hay canchas cargadas.</p>
           {isVenueAdmin(session.user.email) ? (
@@ -84,6 +99,7 @@ export default async function CreateMatchPage() {
           <MatchForm
             action={createMatch}
             defaultFormat={team.format}
+            allowedFormats={allowedFormats}
             venues={venueList.map((venue) => ({
               id: venue.id,
               name: venue.name,

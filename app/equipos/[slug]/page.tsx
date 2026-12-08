@@ -2,7 +2,12 @@ import { and, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
-import { teamMemberships, teams, users } from "@/db/schema";
+import {
+  teamFormats,
+  teamMemberships,
+  teams,
+  users,
+} from "@/db/schema";
 import {
   TEAM_ROLE_LABELS,
   TEAM_STATUS_LABELS,
@@ -28,6 +33,11 @@ export default async function TeamPublicPage({
   if (!team) {
     notFound();
   }
+
+  const formats = await db
+    .select({ format: teamFormats.format })
+    .from(teamFormats)
+    .where(eq(teamFormats.teamId, team.id));
 
   const roster = await db
     .select({
@@ -83,7 +93,8 @@ export default async function TeamPublicPage({
           <div>
             <h1 className="profile-title">{team.name}</h1>
             <p className="muted">
-              {team.format} · {team.zone}
+              {formats.map((row) => row.format).join(" · ") || team.format} ·{" "}
+              {team.zone}
             </p>
             <p className="muted">
               {TEAM_STATUS_LABELS[team.status] ?? team.status} ·{" "}

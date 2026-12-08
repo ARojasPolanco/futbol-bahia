@@ -24,6 +24,7 @@ type MatchFormProps = {
   ) => Promise<MatchFormState>;
   venues: VenueOption[];
   defaultFormat: string;
+  allowedFormats: string[];
 };
 
 const initialState: MatchFormState = {
@@ -34,9 +35,16 @@ export function MatchForm({
   action,
   venues,
   defaultFormat,
+  allowedFormats,
 }: MatchFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
   const { formRef, capture } = useFormPersistence(state);
+  const formatOptions = Object.entries(TEAM_FORMATS).filter(([format]) =>
+    allowedFormats.includes(format),
+  );
+  const initialFormat = allowedFormats.includes(defaultFormat)
+    ? defaultFormat
+    : allowedFormats[0] ?? "";
 
   return (
     <form ref={formRef} action={formAction} onSubmit={capture} className="form">
@@ -61,11 +69,11 @@ export function MatchForm({
           <select
             id="match-format"
             name="format"
-            defaultValue={defaultFormat}
+            defaultValue={initialFormat}
             required
           >
             <option value="">Elegir</option>
-            {Object.entries(TEAM_FORMATS).map(([format, limits]) => (
+            {formatOptions.map(([format, limits]) => (
               <option key={format} value={format}>
                 {format} · {limits.min} a {limits.max}
               </option>

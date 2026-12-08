@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { db } from "@/db";
 import {
   invitations,
+  teamFormats,
   teamMemberships,
   teams,
   users,
@@ -92,6 +93,11 @@ export default async function TeamPage() {
     redirect("/equipo");
   }
 
+  const formats = await db
+    .select({ format: teamFormats.format })
+    .from(teamFormats)
+    .where(eq(teamFormats.teamId, team.id));
+
   const roster = await db
     .select({
       membership: teamMemberships,
@@ -171,8 +177,8 @@ export default async function TeamPage() {
         <div>
           <h1 className="title">{team.name}</h1>
           <p className="muted">
-            {team.format} · {team.zone} ·{" "}
-            {TEAM_STATUS_LABELS[team.status] ?? team.status}
+            {formats.map((row) => row.format).join(" · ") || team.format} ·{" "}
+            {team.zone} · {TEAM_STATUS_LABELS[team.status] ?? team.status}
           </p>
           <div className="actions">
             <Link

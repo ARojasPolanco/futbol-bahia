@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { teamMemberships, teams } from "@/db/schema";
+import { teamFormats, teamMemberships, teams } from "@/db/schema";
 import { TeamForm } from "@/components/team-form";
 import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { updateTeam } from "../actions";
@@ -47,6 +47,11 @@ export default async function EditTeamPage() {
     redirect("/equipo");
   }
 
+  const formats = await db
+    .select({ format: teamFormats.format })
+    .from(teamFormats)
+    .where(eq(teamFormats.teamId, team.id));
+
   return (
     <main className="shell narrow">
       <Link className="back-link" href="/equipo">
@@ -63,6 +68,7 @@ export default async function EditTeamPage() {
             teamId: team.id,
             name: team.name,
             format: team.format,
+            formats: formats.map((row) => row.format),
             zone: team.zone,
             logoUrl: team.logoUrl,
             cloudinaryConfigured: isCloudinaryConfigured(),

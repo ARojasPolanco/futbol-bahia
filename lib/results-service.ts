@@ -78,6 +78,7 @@ export async function confirmResultById(resultId: string) {
             seasonId: match.seasonId,
             matchId: match.id,
             teamId: match.creatorTeamId,
+            format: match.format,
             type: "match",
             points: points.home,
             goalsFor: result.homeScore,
@@ -88,6 +89,7 @@ export async function confirmResultById(resultId: string) {
             seasonId: match.seasonId,
             matchId: match.id,
             teamId: match.opponentTeamId,
+            format: match.format,
             type: "match",
             points: points.away,
             goalsFor: result.awayScore,
@@ -127,7 +129,7 @@ export async function autoConfirmPendingResults() {
   return confirmed;
 }
 
-export async function getStandings(seasonId: string) {
+export async function getStandings(seasonId: string, format: string) {
   const entries = await db
     .select({
       teamId: pointEntries.teamId,
@@ -141,7 +143,12 @@ export async function getStandings(seasonId: string) {
     })
     .from(pointEntries)
     .innerJoin(teams, eq(pointEntries.teamId, teams.id))
-    .where(eq(pointEntries.seasonId, seasonId));
+    .where(
+      and(
+        eq(pointEntries.seasonId, seasonId),
+        eq(pointEntries.format, format),
+      ),
+    );
 
   return buildStandings(entries);
 }

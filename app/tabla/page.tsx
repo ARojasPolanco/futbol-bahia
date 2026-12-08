@@ -2,6 +2,7 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { PodiumBadge } from "@/components/podium-badge";
 import { isAdmin } from "@/lib/admin";
+import { isTeamFormat, TEAM_FORMATS } from "@/lib/team";
 import {
   autoConfirmPendingResults,
   getActiveSeason,
@@ -10,9 +11,19 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function StandingsPage() {
+type StandingsPageProps = {
+  searchParams: Promise<{ formato?: string }>;
+};
+
+export default async function StandingsPage({
+  searchParams,
+}: StandingsPageProps) {
   await autoConfirmPendingResults();
 
+  const { formato } = await searchParams;
+  const selectedFormat = isTeamFormat(formato ?? "")
+    ? (formato as keyof typeof TEAM_FORMATS)
+    : "F5";
   const session = await auth();
   const season = await getActiveSeason();
 
@@ -39,7 +50,7 @@ export default async function StandingsPage() {
     );
   }
 
-  const standings = await getStandings(season.id);
+  const standings = await getStandings(season.id, selectedFormat);
   const hasQualifiedTeams = standings.some((row) => row.played >= 5);
 
   return (
@@ -58,14 +69,36 @@ export default async function StandingsPage() {
       <h1 className="title">{season.name}</h1>
       <p className="lead">
         {season.startsAt.toLocaleDateString("es-AR")} al{" "}
-        {season.endsAt.toLocaleDateString("es-AR")} · Los 3 primeros llevan
-        insignia a partir de 5 partidos.
+        {season.endsAt.toLocaleDateString("es-AR")} · Los 3 primeros de cada
+        formato llevan insignia a partir de 5 partidos.
       </p>
 
+      <nav className="format-tabs" aria-label="Formatos">
+        {Object.keys(TEAM_FORMATS).map((format) => (
+          <Link
+            key={format}
+            href={`/tabla?formato=${format}`}
+            className={`format-tab${selectedFormat === format ? " active" : ""}`}
+          >
+            {format}
+          </Link>
+        ))}
+      </nav>
+
       <section className="panel table-panel">
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">División</p>
+            <h2>Tabla {selectedFormat}</h2>
+          </div>
+          <span className="role-pill">
+            {standings.length} equipos
+          </span>
+        </div>
         {standings.length === 0 ? (
           <p className="muted">
-            Todavía no hay resultados oficiales confirmados.
+            Todavía no hay resultados oficiales confirmados en{" "}
+            {selectedFormat}.
           </p>
         ) : (
           <div className="table-wrap">

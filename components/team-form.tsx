@@ -9,6 +9,7 @@ type TeamDefaults = {
   teamId?: string;
   name: string;
   format: string;
+  formats: string[];
   zone: string;
   logoUrl: string | null;
   cloudinaryConfigured: boolean;
@@ -86,6 +87,27 @@ export function TeamForm({ action, defaults, submitLabel }: TeamFormProps) {
           />
         </div>
       </div>
+
+      <fieldset className="fieldset">
+        <legend>Formatos en los que compite</legend>
+        <div className="checkbox-grid">
+          {Object.keys(TEAM_FORMATS).map((format) => (
+            <label key={format} className="checkbox-label">
+              <input
+                type="checkbox"
+                name="formats"
+                value={format}
+                defaultChecked={defaults.formats.includes(format)}
+              />
+              {format}
+            </label>
+          ))}
+        </div>
+        <p className="hint">
+          El formato principal se agrega automáticamente. Podés competir en
+          varios formatos con el mismo plantel.
+        </p>
+      </fieldset>
 
       <div>
         <label htmlFor="team-logo">Logo del equipo</label>
