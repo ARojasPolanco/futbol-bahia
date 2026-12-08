@@ -9,6 +9,7 @@ Esta carpeta guarda la evidencia de cada fase: tests de componentes, salida de c
 | E0 | Next.js, Docker, Postgres local, migraciones y health check. | [`e0/`](e0/) |
 | E1 | Registro, login de prueba, nombre de usuario, perfil deportivo y búsqueda. | [`e1/`](e1/) |
 | E2 | Equipos, plantel, invitaciones, subcapitán y perfil público. | [`e2/`](e2/) |
+| E3 | Canchas, partidos abiertos, postulaciones, confirmación y guests. | [`e3/`](e3/) |
 
 ## Cómo se ejecutan los tests
 
