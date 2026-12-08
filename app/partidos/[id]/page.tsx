@@ -46,6 +46,7 @@ import { RESULT_STATUS_LABELS } from "@/lib/result";
 import { DISPUTE_RESOLUTION_LABELS } from "@/lib/result";
 import { RESULT_VERSION_LABELS } from "@/lib/result";
 import { getMatchResult, getResultVersions } from "@/lib/results-service";
+import { getSuspendedUserIds } from "@/lib/sanctions-service";
 import { isCloudinaryConfigured } from "@/lib/cloudinary";
 
 type MatchPageProps = {
@@ -246,19 +247,29 @@ export default async function MatchPage({
           ),
         )
     : [];
+  const suspendedPlayerIds = await getSuspendedUserIds(
+    resultPlayers.map((player) => player.id),
+  );
   const homePlayers = resultPlayers
-    .filter((player) => player.teamId === match.creatorTeamId)
+    .filter(
+      (player) =>
+        player.teamId === match.creatorTeamId &&
+        !suspendedPlayerIds.has(player.id),
+    )
     .map((player) => ({
       id: player.id,
       name: player.name ?? "Jugador",
     }));
   const awayPlayers = resultPlayers
-    .filter((player) => player.teamId === match.opponentTeamId)
+    .filter(
+      (player) =>
+        player.teamId === match.opponentTeamId &&
+        !suspendedPlayerIds.has(player.id),
+    )
     .map((player) => ({
       id: player.id,
       name: player.name ?? "Jugador",
     }));
-
   const pendingDirectInvites = directInvites.filter(
     (item) => item.invite.status === "pending",
   );  const pendingPlayerInvites = playerInvites.filter(

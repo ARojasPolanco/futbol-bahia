@@ -40,6 +40,7 @@ export default async function AdminSeasonPage() {
           <Link href="/admin/disputas">Disputas</Link>
           <Link href="/admin/resultados">Resultados</Link>
           <Link href="/admin/reportes">Reportes</Link>
+          <Link href="/admin/sanciones">Sanciones</Link>
           <Link href="/admin/auditoria">Auditoría</Link>
           <Link href="/cuenta">Mi cuenta</Link>
         </nav>

@@ -33,6 +33,7 @@ export default async function Home() {
             <>
               <Link href="/invitaciones">Invitaciones</Link>
               <Link href="/reportes">Reportes</Link>
+              <Link href="/sanciones">Sanciones</Link>
               <Link href="/notificaciones">Notificaciones</Link>
             </>
           ) : null}

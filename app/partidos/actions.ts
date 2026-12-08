@@ -33,6 +33,10 @@ import {
 import { validateResultInput } from "@/lib/result";
 import { validateGoalAttribution } from "@/lib/scorers";
 import { uploadDisputeEvidence } from "@/lib/cloudinary";
+import {
+  getSuspendedUserIds,
+  getUserBlockStatus,
+} from "@/lib/sanctions-service";
 
 export type MatchFormState = {
   error: string;
@@ -87,6 +91,23 @@ async function getActiveMembership(userId: string) {
     .limit(1);
 
   return membership ?? null;
+}
+
+async function getTeamBlockStatus(userId: string) {
+  const rows = await db
+    .select({ teamId: teamMemberships.teamId })
+    .from(teamMemberships)
+    .where(
+      and(
+        eq(teamMemberships.userId, userId),
+        eq(teamMemberships.status, "active"),
+      ),
+    );
+
+  return getUserBlockStatus(
+    userId,
+    rows.map((row) => row.teamId),
+  );
 }
 
 async function getMatchOperator(teamId: string, userId: string) {
@@ -261,6 +282,14 @@ export async function createMatch(
     redirect("/onboarding/username");
   }
 
+  const blockStatus = await getTeamBlockStatus(session.user.id);
+
+  if (blockStatus.teamActions) {
+    return {
+      error: "Tenés una sanción activa que bloquea crear o gestionar partidos.",
+    };
+  }
+
   const membership = await getActiveMembership(session.user.id);
 
   if (!membership) {
@@ -372,6 +401,14 @@ export async function applyToMatch(
 
   if (!session?.user?.id) {
     redirect("/");
+  }
+
+  const blockStatus = await getTeamBlockStatus(session.user.id);
+
+  if (blockStatus.teamActions) {
+    return {
+      error: "Tenés una sanción activa que bloquea postular tu equipo.",
+    };
   }
 
   const matchId = String(formData.get("matchId") ?? "");
@@ -694,6 +731,14 @@ export async function sendMatchInvite(
     redirect("/");
   }
 
+  const blockStatus = await getTeamBlockStatus(session.user.id);
+
+  if (blockStatus.teamActions) {
+    return {
+      error: "Tenés una sanción activa que bloquea invitar equipos.",
+    };
+  }
+
   const matchId = String(formData.get("matchId") ?? "");
   const invitedTeamId = String(formData.get("invitedTeamId") ?? "");
   const [match] = await db
@@ -934,6 +979,14 @@ export async function inviteFreeAgent(
 
   if (!session?.user?.id) {
     redirect("/");
+  }
+
+  const blockStatus = await getTeamBlockStatus(session.user.id);
+
+  if (blockStatus.teamActions) {
+    return {
+      error: "Tenés una sanción activa que bloquea invitar jugadores.",
+    };
   }
 
   const matchId = String(formData.get("matchId") ?? "");
@@ -1236,6 +1289,14 @@ export async function submitResult(
     redirect("/");
   }
 
+  const blockStatus = await getTeamBlockStatus(session.user.id);
+
+  if (blockStatus.teamActions) {
+    return {
+      error: "Tenés una sanción activa que bloquea cargar resultados.",
+    };
+  }
+
   const matchId = String(formData.get("matchId") ?? "");
   const homeScore = Number(formData.get("homeScore") ?? 0);
   const awayScore = Number(formData.get("awayScore") ?? 0);
@@ -1384,6 +1445,14 @@ export async function submitResult(
         };
       }
     }
+  }
+
+  const suspendedIds = await getSuspendedUserIds(selectedPlayerIds);
+
+  if (suspendedIds.size > 0) {
+    return {
+      error: "Uno de los jugadores tiene una suspensión activa.",
+    };
   }
 
   type NewMatchEvent = {
