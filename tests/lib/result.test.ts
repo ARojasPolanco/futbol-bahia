@@ -6,6 +6,8 @@ import {
   getResultPoints,
   isAutoConfirmable,
   validateResultInput,
+  DISPUTE_RESOLUTION_LABELS,
+  RESULT_STATUS_LABELS,
 } from "@/lib/result";
 
 describe("result", () => {
@@ -106,6 +108,14 @@ describe("result", () => {
       goalDifference: 5,
     });
     expect(findTeamPosition(standings, "z")).toBeNull();
+  });
+
+  it("etiqueta estados y resoluciones de disputa", () => {
+    expect(RESULT_STATUS_LABELS.disputed).toBe("En disputa");
+    expect(RESULT_STATUS_LABELS.annulled).toBe("Anulado");
+    expect(DISPUTE_RESOLUTION_LABELS.upheld).toBe("Resultado validado");
+    expect(DISPUTE_RESOLUTION_LABELS.corrected).toBe("Resultado corregido");
+    expect(DISPUTE_RESOLUTION_LABELS.annulled).toBe("Partido anulado");
   });
 });
 

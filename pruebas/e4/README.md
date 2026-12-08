@@ -1,13 +1,14 @@
 # E4 — Resultados, puntos, tabla y podios
 
 **Fecha:** 8 de diciembre de 2026  
-**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato, copas de podio, cierre de temporada, podios por formato y tabla de goleadores.
+**Alcance:** temporada, carga de resultado, confirmación, estado oficial, libro de puntos, tabla de posiciones, divisiones por formato, copas de podio, cierre de temporada, podios por formato, tabla de goleadores y resolución de disputas.
 
 ## Tests de componente y unidad
 
-- `tests/lib/result.test.ts`: puntos, validación de marcador, auto-confirmación, cálculo/orden de tabla, copas con mínimo de 5 partidos y posición de un equipo.
+- `tests/lib/result.test.ts`: puntos, validación de marcador, auto-confirmación, cálculo/orden de tabla, copas con mínimo de 5 partidos, posición de un equipo y etiquetas de disputa.
 - `tests/lib/scorers.test.ts`: goles por jugador, autogoles, invitados y validación de goles atribuidos.
 - `tests/components/result-form.test.tsx`: formulario de resultado con goles por jugador y autogoles.
+- `tests/components/dispute-result-form.test.tsx`: motivo, evidencia y aviso de Cloudinary.
 - `tests/components/season-form.test.tsx`: formulario de temporada.
 - `tests/components/podium-badge.test.tsx`: copas de oro, plata y bronce con número.
 - `tests/components/format-podium.test.tsx`: podio de una división con las tres copas.
@@ -16,8 +17,8 @@
 
 Resultado:
 
-- **24 archivos de test**
-- **66 tests pasaron**
+- **25 archivos de test**
+- **69 tests pasaron**
 
 Salida completa: [`component-tests.txt`](component-tests.txt)  
 Typecheck: [`typecheck.txt`](typecheck.txt)  
@@ -70,6 +71,21 @@ Esto es preparación de datos de prueba, no un flujo de producto.
 5. La tabla mostró a **Perfil Prueba (2)**, **Jugador Prueba (1)** y **Otro Jugador (1)**.
 
 Los goles de invitados y los autogoles no suman en la tabla individual. El formulario permite dejar en 0 los goles si no se conoce al autor.
+
+### Disputa y resolución
+
+1. Se creó un partido oficial **Bahía FC vs Atlético Prueba** y se cargó **2-0**.
+2. `otro_jugador` (Atlético Prueba) disputó el resultado con el motivo: “El primer gol no fue de Bahía, terminó 1-1”.
+3. El admin abrió `/admin/disputas` y vio el marcador, el motivo y el formulario de resolución.
+4. Se eligió **Corregir el marcador**, se ingresó **1-1** y una nota.
+5. Al resolver:
+   - El resultado quedó confirmado.
+   - El partido pasó a validado.
+   - Se recalcularon los puntos de la tabla.
+   - Se borraron los eventos de gol de ese partido.
+6. `/tabla?formato=F5` mostró a Bahía FC con **19 puntos** y Atlético Prueba con **10**.
+
+La carga de evidencia usa Cloudinary. En este entorno solo está el nombre del cloud, sin API key ni secret, así que la prueba se hizo sin archivo adjunto. El formulario y el campo `disputeEvidenceUrl` quedan listos para cuando estén las credenciales.
 
 ### Tabla
 
@@ -198,13 +214,20 @@ Para dejar la demo con una temporada activa y los podios visibles, el cierre se 
 
 ![Formulario de goleadores](13-formulario-goleadores.jpeg)
 
+### 14. Disputa pendiente en administración
+
+![Disputa pendiente](14-disputa-pendiente.jpeg)
+
+### 15. Tabla después de corregir la disputa
+
+![Tabla después de la disputa](15-tabla-post-disputa.jpeg)
+
 ## Pendientes de E4
 
-- Resolución de disputas por soporte.
 - Correcciones administrativas versionadas.
 - Final de desempate para el 1.º puesto.
 - Prueba manual de auto-confirmación a las 48 horas.
-- Prueba manual de disputa de resultado.
+- Prueba manual de carga de evidencia con Cloudinary configurado.
 - Estadísticas de jugador (PJ, promedio e historial).
 - Carga real de F9 y F11.
 
