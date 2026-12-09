@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getAge,
   parseProfileFormData,
   validateProfile,
   type ProfileInput,
@@ -37,6 +38,19 @@ describe("profile validation", () => {
   it("rechaza un formato inválido", () => {
     expect(validateProfile({ ...validProfile, playFormat: "F9" })).toBe(
       "Elegí un formato de juego.",
+    );
+  });
+
+  it("calcula la edad y exige mayoría de edad", () => {
+    expect(getAge(new Date("2000-05-10T00:00:00"), new Date("2026-12-09T00:00:00"))).toBe(26);
+    expect(getAge(new Date("2008-12-10T00:00:00"), new Date("2026-12-09T00:00:00"))).toBe(17);
+
+    const underage = new Date();
+    underage.setFullYear(underage.getFullYear() - 17);
+    const birthdate = underage.toISOString().slice(0, 10);
+
+    expect(validateProfile({ ...validProfile, birthdate })).toContain(
+      "mayor de 18",
     );
   });
 

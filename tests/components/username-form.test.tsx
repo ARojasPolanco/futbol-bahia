@@ -22,6 +22,7 @@ describe("UsernameForm", () => {
       screen.getByLabelText("Nombre de usuario"),
       "juan_perez",
     );
+    await userEvent.click(screen.getByRole("checkbox"));
     await userEvent.click(
       screen.getByRole("button", { name: "Guardar usuario" }),
     );

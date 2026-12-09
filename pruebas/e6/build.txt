@@ -1,0 +1,67 @@
+
+> futbol-bahia@0.1.0 build
+> next build
+
+Ôû▓ Next.js 16.5.1 (Turbopack)
+- Environments: .env.local
+Ô£ô Running next.config.ts took 53ms
+- Experiments (use with caution):
+  ┬À serverActions
+
+  Creating an optimized production build ...
+Ô£ô Compiled successfully in 2.4s
+  Running TypeScript ...
+  Finished TypeScript in 5.4s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/5) ...
+  Generating static pages using 15 workers (1/5) 
+  Generating static pages using 15 workers (2/5) 
+  Generating static pages using 15 workers (3/5) 
+Ô£ô Generating static pages using 15 workers (5/5) in 722ms
+  Finalizing page optimization ...
+
+Route (app)
+Ôöî ãÆ /
+Ôö£ Ôùï /_not-found
+Ôö£ ãÆ /admin
+Ôö£ ãÆ /admin/auditoria
+Ôö£ ãÆ /admin/canchas
+Ôö£ ãÆ /admin/disputas
+Ôö£ ãÆ /admin/equipos
+Ôö£ ãÆ /admin/reportes
+Ôö£ ãÆ /admin/resultados
+Ôö£ ãÆ /admin/sanciones
+Ôö£ ãÆ /admin/temporada
+Ôö£ ãÆ /admin/usuarios
+Ôö£ ãÆ /api/auth/[...nextauth]
+Ôö£ ãÆ /api/health
+Ôö£ ãÆ /buscar
+Ôö£ ãÆ /canchas
+Ôö£ ãÆ /cuenta
+Ôö£ ãÆ /cuenta/perfil
+Ôö£ ãÆ /equipo
+Ôö£ ãÆ /equipo/crear
+Ôö£ ãÆ /equipo/editar
+Ôö£ ãÆ /equipos/[slug]
+Ôö£ ãÆ /goleadores
+Ôö£ ãÆ /invitaciones
+Ôö£ ãÆ /invitar/[code]
+Ôö£ ãÆ /jugadores/[username]
+Ôö£ Ôùï /legal/privacidad
+Ôö£ Ôùï /legal/terminos
+Ôö£ ãÆ /notificaciones
+Ôö£ ãÆ /onboarding/username
+Ôö£ ãÆ /partidos
+Ôö£ ãÆ /partidos/[id]
+Ôö£ ãÆ /partidos/crear
+Ôö£ ãÆ /podios
+Ôö£ ãÆ /reportes
+Ôö£ ãÆ /reportes/[id]
+Ôö£ ãÆ /reportes/crear
+Ôö£ ãÆ /sanciones
+Ôöö ãÆ /tabla
+
+
+Ôùï  (Static)   prerendered as static content
+ãÆ  (Dynamic)  server-rendered on demand
+

@@ -1,0 +1,92 @@
+# E6.1 — Legal, edad, consentimiento y operación
+
+**Fecha:** 9 de diciembre de 2026  
+**Alcance:** términos y privacidad, edad mínima 18, consentimiento, backups, playbook de soporte y pantallas de error.
+
+## Tests
+
+- `tests/lib/profile.test.ts`: cálculo de edad y rechazo de menores.
+- `tests/components/username-form.test.tsx`: consentimiento obligatorio.
+- Resto de la suite de E1–E5.
+
+Resultado:
+
+- **29 archivos de test**
+- **85 tests pasaron**
+
+Salida completa: [`component-tests.txt`](component-tests.txt)  
+Typecheck: [`typecheck.txt`](typecheck.txt)  
+Build: [`build.txt`](build.txt)
+
+## Legal y consentimiento
+
+- `/legal/terminos` y `/legal/privacidad` publicados.
+- Ambos documentos están marcados como **versión beta sujeta a revisión legal**.
+- El login de desarrollo exige aceptar términos y privacidad.
+- El onboarding de usuario también exige aceptación y confirma 18 años.
+- La aceptación se guarda en `users.terms_accepted_at`.
+
+## Edad mínima
+
+- La edad mínima es **18 años**.
+- El perfil valida la fecha de nacimiento y rechaza menores.
+- La edad se calcula desde la fecha, no se guarda como número.
+
+## Operación
+
+- `scripts/backup-db.ps1`: genera un backup SQL con `pg_dump`.
+- `scripts/restore-db.ps1`: restaura con confirmación manual.
+- `docs/14-operacion.md`: entornos, variables, backups, salud y checklist de deploy.
+- `docs/15-playbook-soporte.md`: flujos de disputas, reportes, sanciones y apelaciones.
+- `app/error.tsx` y `app/global-error.tsx`: pantallas de error con reintento.
+
+## Testeo manual
+
+### 1. Términos y privacidad
+
+1. Se abrió `/legal/terminos`.
+2. Se verificó el aviso de versión beta y revisión legal.
+3. Se abrió `/legal/privacidad`.
+4. Los links aparecen en el footer y en el formulario de acceso.
+
+### 2. Consentimiento
+
+1. Se cerró sesión.
+2. El formulario de acceso mostró el checkbox obligatorio.
+3. Sin aceptarlo, el navegador bloquea el envío.
+4. Al aceptarlo y entrar, `terms_accepted_at` quedó guardado.
+
+### 3. Edad mínima
+
+1. Se abrió `/cuenta/perfil`.
+2. Se ingresó una fecha de nacimiento de 2015.
+3. Al guardar, el sistema respondió:
+   **“Tenés que ser mayor de 18 años para usar Fútbol Bahía.”**
+
+### 4. Backup
+
+1. Se ejecutó `.\scripts\backup-db.ps1`.
+2. Se generó `backups/futbol-bahia-<fecha>.sql` de 98 KB.
+3. `backups` está ignorado por Git.
+
+## Capturas
+
+### 1. Términos y condiciones
+
+![Términos](01-terminos.jpeg)
+
+### 2. Validación de edad mínima
+
+![Edad mínima](02-edad-minima.jpeg)
+
+## Pendientes de E6
+
+- Analítica de activación, partidos, resultados y retención.
+- Monitoreo externo de errores.
+- Backups automáticos programados y restauración periódica.
+- QA end-to-end de todos los flujos.
+- Carga de 3 complejos reales.
+- Onboarding asistido de 10 equipos.
+- 20 partidos oficiales validados.
+- Revisión legal profesional de términos y privacidad.
+- Corrección de bugs P0/P1 de la beta.

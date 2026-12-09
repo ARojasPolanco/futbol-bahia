@@ -438,6 +438,8 @@ Que soporte pueda resolver reportes y que la liga funcione sin tocar la base de 
 
 ## 9. Etapa 6 — Beta cerrada y hardening (1.5 semanas)
 
+**Estado:** E6.1 implementado: términos y privacidad, edad mínima 18, consentimiento, backups manuales, playbook de soporte y pantallas de error. Pendiente E6.2: analítica, monitoreo externo, backups automáticos, QA end-to-end, carga de complejos/equipos y revisión legal.
+
 ### Objetivo
 
 Salir a la beta con 8-10 equipos reales y 3 perfiles de canchas.
