@@ -44,6 +44,13 @@ export async function saveUsername(
     return { error: hashtagError };
   }
 
+  if (formData.get("acceptTerms") !== "on") {
+    return {
+      error:
+        "Tenés que aceptar los términos y confirmar que tenés 18 años o más.",
+    };
+  }
+
   const [existingUser] = await db
     .select()
     .from(users)
@@ -59,6 +66,7 @@ export async function saveUsername(
     .set({
       username,
       hashtag: resolveHashtag(hashtagInput),
+      termsAcceptedAt: new Date(),
       updatedAt: new Date(),
     })
     .where(eq(users.id, session.user.id));

@@ -69,6 +69,15 @@ export function UsernameForm({ action, next }: UsernameFormProps) {
         Si lo dejás vacío, usamos <strong>#FUTB</strong>.
       </p>
 
+      <label className="checkbox-label">
+        <input type="checkbox" name="acceptTerms" required />
+        <span>
+          Acepto los <a href="/legal/terminos">términos</a> y la{" "}
+          <a href="/legal/privacidad">política de privacidad</a>. Confirmo que
+          tengo 18 años o más.
+        </span>
+      </label>
+
       {state.error ? (
         <p className="error" role="alert">
           {state.error}

@@ -463,10 +463,31 @@ input[type="file"] {
 
 .checkbox-label {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   font-weight: 500;
   text-transform: capitalize;
+}
+
+.checkbox-label span {
+  text-transform: none;
+  line-height: 1.4;
+}
+
+.legal-text {
+  display: grid;
+  gap: 10px;
+}
+
+.legal-text h2 {
+  margin-top: 18px;
+  font-size: 1.1rem;
+}
+
+.legal-text p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--muted);
 }
 
 .player-list {

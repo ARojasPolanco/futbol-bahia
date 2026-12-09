@@ -70,6 +70,13 @@ export function SignInButtons({
               type="text"
               placeholder="Jugador de prueba"
             />
+            <label className="checkbox-label">
+              <input type="checkbox" name="acceptTerms" required />
+              <span>
+                Acepto los <a href="/legal/terminos">términos</a> y la{" "}
+                <a href="/legal/privacidad">política de privacidad</a>.
+              </span>
+            </label>
             <button className="button secondary" type="submit">
               Entrar como prueba
             </button>

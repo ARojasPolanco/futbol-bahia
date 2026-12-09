@@ -12,6 +12,22 @@ export const LEVEL_OPTIONS = [
   "recreativo",
 ] as const;
 
+export const MIN_AGE = 18;
+
+export function getAge(birthdate: Date, now = new Date()): number {
+  let age = now.getFullYear() - birthdate.getFullYear();
+  const monthDiff = now.getMonth() - birthdate.getMonth();
+
+  if (
+    monthDiff < 0 ||
+    (monthDiff === 0 && now.getDate() < birthdate.getDate())
+  ) {
+    age -= 1;
+  }
+
+  return age;
+}
+
 export type ProfileInput = {
   name: string;
   birthdate: string;
@@ -57,6 +73,10 @@ export function validateProfile(input: ProfileInput): string | null {
 
   if (birthdate > new Date()) {
     return "La fecha de nacimiento no puede ser futura.";
+  }
+
+  if (getAge(birthdate) < MIN_AGE) {
+    return "Tenés que ser mayor de 18 años para usar Fútbol Bahía.";
   }
 
   if (!FOOT_OPTIONS.includes(input.foot as (typeof FOOT_OPTIONS)[number])) {

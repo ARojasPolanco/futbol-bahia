@@ -75,6 +75,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email,
           name: user.name ?? null,
           image: user.image ?? null,
+          termsAcceptedAt: provider === "credentials" ? new Date() : null,
         });
 
         return true;
@@ -87,6 +88,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           providerAccountId,
           name: user.name ?? existingUser.name,
           image: user.image ?? existingUser.image,
+          termsAcceptedAt:
+            existingUser.termsAcceptedAt ??
+            (provider === "credentials" ? new Date() : null),
           updatedAt: new Date(),
         })
         .where(eq(users.id, existingUser.id));

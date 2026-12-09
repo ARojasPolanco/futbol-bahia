@@ -1,6 +1,7 @@
 "use server";
 
 import { signIn, signOut } from "@/auth";
+import { redirect } from "next/navigation";
 
 function onboardingRedirect(formData?: FormData): string {
   const next = formData?.get("next");
@@ -23,6 +24,10 @@ export async function signInWithDev(formData: FormData) {
     .trim()
     .toLowerCase();
   const name = String(formData.get("name") ?? "").trim();
+
+  if (formData.get("acceptTerms") !== "on") {
+    redirect("/?error=terms");
+  }
 
   await signIn("credentials", {
     email,

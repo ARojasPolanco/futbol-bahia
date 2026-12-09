@@ -10,8 +10,13 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const session = await auth();
+  const { error } = await searchParams;
   const googleEnabled = Boolean(
     process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
   );
@@ -46,6 +51,13 @@ export default async function Home() {
           </span>
         </nav>
       </header>
+
+      {error === "terms" ? (
+        <p className="notice">
+          Tenés que aceptar los términos y la política de privacidad para
+          ingresar.
+        </p>
+      ) : null}
 
       <section className="hero">
         <div>
@@ -113,8 +125,11 @@ export default async function Home() {
       </section>
 
       <footer>
-        <span>Fútbol Bahía</span>
-        <span>v0.1 — Etapa 0</span>
+        <span>Fútbol Bahía · Beta</span>
+        <span>
+          <Link href="/legal/terminos">Términos</Link> ·{" "}
+          <Link href="/legal/privacidad">Privacidad</Link>
+        </span>
       </footer>
     </main>
   );
