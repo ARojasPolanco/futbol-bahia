@@ -32,6 +32,7 @@ export const users = pgTable(
     bio: text("bio"),
     profilePhotoUrl: text("profile_photo_url"),
     status: text("status").notNull().default("active"),
+    termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
