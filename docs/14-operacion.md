@@ -41,10 +41,21 @@ sin restauración probada no cuenta.
 
 ## Salud y monitoreo
 
-- `GET /api/health` responde estado de la app.
+- `GET /api/health` responde estado de la app y de la base.
 - Render y Neon tienen sus propios health checks.
 - Revisar logs de Render después de cada deploy.
 - Errores de UI: pantallas `app/error.tsx` y `app/global-error.tsx`.
+- Errores de servidor: `instrumentation.ts` loguea JSON y envía a
+  `MONITORING_WEBHOOK_URL` si está configurado.
+
+## Analítica
+
+- `/admin/analitica` muestra activación, perfiles completos, partidos,
+  confirmación sin disputa, retención de 30 días y eventos.
+- Los eventos se guardan en `analytics_events`.
+- Eventos registrados: alta de usuario, perfil completo, equipo creado,
+  partido creado, resultado enviado, resultado confirmado, reporte creado y
+  sanción creada.
 
 ## Checklist de deploy
 

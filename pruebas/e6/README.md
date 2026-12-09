@@ -1,18 +1,20 @@
-# E6.1 — Legal, edad, consentimiento y operación
+# E6.1 y E6.2 — Legal, operación, analítica y monitoreo
 
 **Fecha:** 9 de diciembre de 2026  
-**Alcance:** términos y privacidad, edad mínima 18, consentimiento, backups, playbook de soporte y pantallas de error.
+**Alcance:** términos y privacidad, edad mínima 18, consentimiento, backups, playbook de soporte, pantallas de error, analítica y monitoreo.
 
 ## Tests
 
 - `tests/lib/profile.test.ts`: cálculo de edad y rechazo de menores.
+- `tests/lib/analytics.test.ts`: porcentajes y retención de equipos.
+- `tests/lib/monitoring.test.ts`: logueo de errores y webhook.
 - `tests/components/username-form.test.tsx`: consentimiento obligatorio.
 - Resto de la suite de E1–E5.
 
 Resultado:
 
-- **29 archivos de test**
-- **85 tests pasaron**
+- **31 archivos de test**
+- **89 tests pasaron**
 
 Salida completa: [`component-tests.txt`](component-tests.txt)  
 Typecheck: [`typecheck.txt`](typecheck.txt)  
@@ -69,6 +71,21 @@ Build: [`build.txt`](build.txt)
 2. Se generó `backups/futbol-bahia-<fecha>.sql` de 98 KB.
 3. `backups` está ignorado por Git.
 
+### 5. Analítica y monitoreo
+
+1. Se abrió `/admin/analitica`.
+2. Se mostraron:
+   - Jugadores y activación.
+   - Perfiles completos.
+   - Equipos, partidos y partidos abiertos.
+   - Partidos oficiales validados.
+   - Confirmación sin disputa.
+   - Equipos activos y retención de 30 días.
+   - Reportes, sanciones y apelaciones.
+3. La tabla de eventos mostró `sanction.created` de los últimos 30 días.
+4. `GET /api/health` devolvió `database: "ok"`.
+5. Los errores de servidor se loguean como JSON y, si existe `MONITORING_WEBHOOK_URL`, se envían al webhook.
+
 ## Capturas
 
 ### 1. Términos y condiciones
@@ -79,10 +96,13 @@ Build: [`build.txt`](build.txt)
 
 ![Edad mínima](02-edad-minima.jpeg)
 
+### 3. Analítica de la beta
+
+![Analítica](03-analitica.jpeg)
+
 ## Pendientes de E6
 
-- Analítica de activación, partidos, resultados y retención.
-- Monitoreo externo de errores.
+- Monitoreo externo con proveedor (Sentry, Better Stack u otro).
 - Backups automáticos programados y restauración periódica.
 - QA end-to-end de todos los flujos.
 - Carga de 3 complejos reales.
