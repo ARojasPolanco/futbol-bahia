@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { uploadProfilePhoto } from "@/lib/cloudinary";
+import { trackEvent } from "@/lib/analytics";
 import { parseProfileFormData, validateProfile } from "@/lib/profile";
 
 export type ProfileState = {
@@ -76,6 +77,11 @@ export async function saveProfile(
       updatedAt: new Date(),
     })
     .where(eq(users.id, session.user.id));
+
+  await trackEvent({
+    name: "profile.completed",
+    userId: session.user.id,
+  });
 
   redirect("/cuenta?perfil=ok");
 }

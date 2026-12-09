@@ -83,6 +83,7 @@ export default async function AdminUsersPage({
           <Link href="/admin/equipos">Equipos</Link>
           <Link href="/admin/reportes">Reportes</Link>
           <Link href="/admin/sanciones">Sanciones</Link>
+          <Link href="/admin/analitica">Analítica</Link>
         </nav>
       </header>
 

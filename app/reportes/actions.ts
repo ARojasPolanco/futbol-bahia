@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { matches, reports, teams, users } from "@/db/schema";
 import { isAdmin } from "@/lib/admin";
 import { uploadReportEvidence } from "@/lib/cloudinary";
+import { trackEvent } from "@/lib/analytics";
 import {
   isReportTargetSide,
   validateReportInput,
@@ -124,6 +125,12 @@ export async function createReport(
     entityType: "report",
     entityId: report.id,
     detail: `Categoría: ${category}`,
+  });
+
+  await trackEvent({
+    name: "report.created",
+    userId: session.user.id,
+    metadata: { reportId: report.id, category },
   });
 
   const link = `/reportes/${report.id}`;

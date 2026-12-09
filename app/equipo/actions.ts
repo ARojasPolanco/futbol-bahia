@@ -14,6 +14,7 @@ import {
 } from "@/db/schema";
 import { uploadTeamLogo } from "@/lib/cloudinary";
 import { isUserSuspended } from "@/lib/sanctions-service";
+import { trackEvent } from "@/lib/analytics";
 import {
   canAddMember,
   generateInviteCode,
@@ -242,6 +243,12 @@ export async function createTeam(
         status: "active",
       })),
     );
+  });
+
+  await trackEvent({
+    name: "team.created",
+    userId: session.user.id,
+    metadata: { format: input.format },
   });
 
   revalidatePath("/equipo");

@@ -4,6 +4,7 @@ import Google from "next-auth/providers/google";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { trackEvent } from "@/lib/analytics";
 
 const devLoginEnabled =
   process.env.NODE_ENV !== "production" &&
@@ -69,13 +70,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         .limit(1);
 
       if (!existingUser) {
-        await db.insert(users).values({
-          provider,
-          providerAccountId,
-          email,
-          name: user.name ?? null,
-          image: user.image ?? null,
-          termsAcceptedAt: provider === "credentials" ? new Date() : null,
+        const [created] = await db
+          .insert(users)
+          .values({
+            provider,
+            providerAccountId,
+            email,
+            name: user.name ?? null,
+            image: user.image ?? null,
+            termsAcceptedAt: provider === "credentials" ? new Date() : null,
+          })
+          .returning({ id: users.id });
+
+        await trackEvent({
+          name: "user.signup",
+          userId: created.id,
+          metadata: { provider },
         });
 
         return true;

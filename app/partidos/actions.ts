@@ -33,6 +33,7 @@ import {
 import { validateResultInput } from "@/lib/result";
 import { validateGoalAttribution } from "@/lib/scorers";
 import { uploadDisputeEvidence } from "@/lib/cloudinary";
+import { trackEvent } from "@/lib/analytics";
 import {
   getSuspendedUserIds,
   getUserBlockStatus,
@@ -389,6 +390,12 @@ export async function createMatch(
     60,
     match.id,
   );
+
+  await trackEvent({
+    name: "match.created",
+    userId: session.user.id,
+    metadata: { matchId: match.id, format: input.format },
+  });
 
   revalidatePath("/partidos");
   redirect(`/partidos/${match.id}${conflict ? "?warning=duplicate" : ""}`);
@@ -1564,6 +1571,12 @@ export async function submitResult(
   revalidatePath(`/partidos/${match.id}`);
   revalidatePath("/tabla");
   revalidatePath("/goleadores");
+
+  await trackEvent({
+    name: "result.submitted",
+    userId: session.user.id,
+    metadata: { matchId: match.id },
+  });
 
   return {
     error: "",

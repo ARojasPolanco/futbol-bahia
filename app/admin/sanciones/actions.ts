@@ -12,6 +12,7 @@ import {
   validateSanctionInput,
 } from "@/lib/sanctions";
 import { TEAM_FORMATS } from "@/lib/team";
+import { trackEvent } from "@/lib/analytics";
 import {
   createSanction,
   resolveAppeal,
@@ -84,6 +85,12 @@ export async function createSanctionAction(formData: FormData) {
     entityType: "sanction",
     entityId: sanctionId,
     detail: type,
+  });
+
+  await trackEvent({
+    name: "sanction.created",
+    userId: session.user.id,
+    metadata: { sanctionId, type },
   });
 
   if (targetUserId) {

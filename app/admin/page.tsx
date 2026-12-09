@@ -85,6 +85,7 @@ export default async function AdminDashboardPage() {
           <Link href="/admin/reportes">Reportes</Link>
           <Link href="/admin/sanciones">Sanciones</Link>
           <Link href="/admin/auditoria">Auditoría</Link>
+          <Link href="/admin/analitica">Analítica</Link>
         </nav>
       </header>
 
@@ -139,6 +140,9 @@ export default async function AdminDashboardPage() {
           </Link>
           <Link className="button secondary" href="/admin/auditoria">
             Auditoría
+          </Link>
+          <Link className="button secondary" href="/admin/analitica">
+            Analítica
           </Link>
         </div>
       </section>

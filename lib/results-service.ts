@@ -23,6 +23,7 @@ import {
 } from "@/lib/result";
 import { TEAM_FORMATS } from "@/lib/team";
 import { buildScorers } from "@/lib/scorers";
+import { trackEvent } from "@/lib/analytics";
 
 export async function getActiveSeason() {
   const [season] = await db
@@ -140,6 +141,11 @@ export async function confirmResultById(resultId: string) {
         ])
         .onConflictDoNothing();
     }
+  });
+
+  await trackEvent({
+    name: "result.confirmed",
+    metadata: { matchId: match.id },
   });
 
   return true;
