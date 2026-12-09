@@ -580,6 +580,26 @@ export const notifications = pgTable(
   ],
 );
 
+export const analyticsEvents = pgTable(
+  "analytics_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    name: text("name").notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("analytics_events_name_idx").on(table.name),
+    index("analytics_events_created_idx").on(table.createdAt),
+    index("analytics_events_user_idx").on(table.userId),
+  ],
+);
+
 export const pointEntries = pgTable(
   "point_entries",
   {
