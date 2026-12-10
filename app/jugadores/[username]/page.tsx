@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { BarChart, LineChart, SplitBar } from "@/components/stat-charts";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { getPlayerSeasonStats } from "@/lib/results-service";
@@ -28,6 +29,18 @@ export default async function PlayerPage({ params }: PlayerPageProps) {
 
   const avatarUrl = user.profilePhotoUrl ?? user.image;
   const stats = await getPlayerSeasonStats(user.id);
+  const recentMatches = stats ? [...stats.history].reverse() : [];
+  const cumulativeGoals = recentMatches.reduce<number[]>((acc, item) => {
+    const previous = acc.length > 0 ? acc[acc.length - 1] : 0;
+    acc.push(previous + item.goals);
+    return acc;
+  }, []);
+  const matchLabels = recentMatches.map((item) =>
+    item.scheduledAt.toLocaleDateString("es-AR", {
+      day: "2-digit",
+      month: "2-digit",
+    }),
+  );
 
   return (
     <>
@@ -132,6 +145,37 @@ export default async function PlayerPage({ params }: PlayerPageProps) {
                 <span>Goles por partido</span>
               </div>
             </div>
+
+            <div className="chart-grid">
+              <BarChart
+                title="Goles por partido"
+                caption="Últimos partidos oficiales"
+                data={recentMatches.map((item) => ({
+                  label: item.scheduledAt.toLocaleDateString("es-AR", {
+                    day: "2-digit",
+                    month: "2-digit",
+                  }),
+                  value: item.goals,
+                  hint: `${item.opponentName} · ${item.scheduledAt.toLocaleDateString("es-AR")}`,
+                }))}
+              />
+              <SplitBar
+                title="Resultados del equipo"
+                caption="Partidos con resultado validado"
+                segments={[
+                  { label: "Victorias", value: stats.won, tone: "win" },
+                  { label: "Empates", value: stats.drawn, tone: "draw" },
+                  { label: "Derrotas", value: stats.lost, tone: "loss" },
+                ]}
+              />
+            </div>
+
+            <LineChart
+              title="Goles acumulados"
+              caption="Evolución en los últimos partidos"
+              values={cumulativeGoals}
+              labels={matchLabels}
+            />
 
             <p className="eyebrow">Últimos partidos</p>
             {stats.history.length === 0 ? (

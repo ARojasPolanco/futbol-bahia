@@ -13,8 +13,15 @@ import { PodiumBadge } from "@/components/podium-badge";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import {
+  BarChart,
+  ComparisonChart,
+  LineChart,
+  SplitBar,
+} from "@/components/stat-charts";
+import {
   getTeamAwards,
   getTeamFormatPositions,
+  getTeamSeasonStats,
 } from "@/lib/results-service";
 import {
   TEAM_ROLE_LABELS,
@@ -76,10 +83,23 @@ export default async function TeamPublicPage({
 
   const captain = roster.find((row) => row.membership.role === "captain");
   const limits = getTeamLimits(team.format);
-  const [formatPositions, awards] = await Promise.all([
+  const [formatPositions, awards, teamStats] = await Promise.all([
     getTeamFormatPositions(team.id),
     getTeamAwards(team.id),
+    getTeamSeasonStats(team.id),
   ]);
+  const recentTeamMatches = teamStats ? teamStats.history.slice(-8) : [];
+  const cumulativePoints = recentTeamMatches.reduce<number[]>((acc, item) => {
+    const previous = acc.length > 0 ? acc[acc.length - 1] : 0;
+    acc.push(previous + item.points);
+    return acc;
+  }, []);
+  const matchLabels = recentTeamMatches.map((item) =>
+    item.scheduledAt.toLocaleDateString("es-AR", {
+      day: "2-digit",
+      month: "2-digit",
+    }),
+  );
 
   return (
     <>
@@ -132,6 +152,95 @@ export default async function TeamPublicPage({
             </div>
           </div>
         </section>
+
+        {teamStats && teamStats.played > 0 ? (
+          <section className="panel">
+            <div className="section-head">
+              <div>
+                <p className="eyebrow">{teamStats.seasonName}</p>
+                <h2>Rendimiento</h2>
+              </div>
+              <span className="role-pill">{teamStats.played} PJ</span>
+            </div>
+            <p className="muted">
+              Partidos oficiales con resultado validado en la temporada.
+            </p>
+
+            <div className="stat-grid">
+              <div className="stat-card">
+                <strong>{teamStats.played}</strong>
+                <span>Partidos con resultado</span>
+              </div>
+              <div className="stat-card">
+                <strong>{teamStats.won}</strong>
+                <span>Victorias</span>
+              </div>
+              <div className="stat-card">
+                <strong>{teamStats.goalsFor}</strong>
+                <span>Goles a favor</span>
+              </div>
+              <div className="stat-card">
+                <strong>{teamStats.goalsAgainst}</strong>
+                <span>Goles en contra</span>
+              </div>
+            </div>
+
+            <div className="chart-grid">
+              <BarChart
+                title="Puntos por partido"
+                caption="Últimos partidos oficiales"
+                data={recentTeamMatches.map((item) => ({
+                  label: item.scheduledAt.toLocaleDateString("es-AR", {
+                    day: "2-digit",
+                    month: "2-digit",
+                  }),
+                  value: item.points,
+                  tone:
+                    item.result === "win"
+                      ? "win"
+                      : item.result === "draw"
+                        ? "draw"
+                        : "loss",
+                  hint: `vs ${item.opponentName} · ${item.teamScore}-${item.opponentScore} · ${item.format}`,
+                }))}
+              />
+              <SplitBar
+                title="Resultados"
+                caption="Partidos con resultado validado"
+                segments={[
+                  { label: "Victorias", value: teamStats.won, tone: "win" },
+                  { label: "Empates", value: teamStats.drawn, tone: "draw" },
+                  { label: "Derrotas", value: teamStats.lost, tone: "loss" },
+                ]}
+              />
+            </div>
+
+            <div className="chart-grid">
+              <LineChart
+                title="Puntos acumulados"
+                caption="Evolución en los últimos partidos"
+                values={cumulativePoints}
+                labels={matchLabels}
+              />
+              <ComparisonChart
+                title="Goles"
+                caption="Temporada activa"
+                rows={[
+                  {
+                    label: "A favor",
+                    value: teamStats.goalsFor,
+                    tone: "win",
+                  },
+                  {
+                    label: "En contra",
+                    value: teamStats.goalsAgainst,
+                    tone: "loss",
+                  },
+                ]}
+              />
+            </div>
+          </section>
+        ) : null}
 
         <section className="panel">
           <div className="section-head">

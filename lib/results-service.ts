@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, lt } from "drizzle-orm";
+import { and, asc, desc, eq, lt, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import {
@@ -578,9 +578,16 @@ export async function getPlayerSeasonStats(userId: string) {
   }
 
   const playedRows = await db
-    .select({ matchId: matchPlayers.matchId })
+    .select({
+      matchId: matchPlayers.matchId,
+      teamId: matchPlayers.teamId,
+      creatorTeamId: matches.creatorTeamId,
+      homeScore: matchResults.homeScore,
+      awayScore: matchResults.awayScore,
+    })
     .from(matchPlayers)
     .innerJoin(matches, eq(matchPlayers.matchId, matches.id))
+    .innerJoin(matchResults, eq(matchResults.matchId, matches.id))
     .where(
       and(
         eq(matchPlayers.userId, userId),
@@ -590,7 +597,7 @@ export async function getPlayerSeasonStats(userId: string) {
       ),
     );
   const goalRows = await db
-    .select({ id: matchEvents.id })
+    .select({ matchId: matchEvents.matchId })
     .from(matchEvents)
     .innerJoin(matches, eq(matchEvents.matchId, matches.id))
     .where(
@@ -602,6 +609,30 @@ export async function getPlayerSeasonStats(userId: string) {
         eq(matches.isOfficial, true),
       ),
     );
+  const goalsByMatch = new Map<string, number>();
+
+  for (const row of goalRows) {
+    goalsByMatch.set(row.matchId, (goalsByMatch.get(row.matchId) ?? 0) + 1);
+  }
+
+  let won = 0;
+  let drawn = 0;
+  let lost = 0;
+
+  for (const row of playedRows) {
+    const isCreator = row.teamId === row.creatorTeamId;
+    const teamScore = isCreator ? row.homeScore : row.awayScore;
+    const opponentScore = isCreator ? row.awayScore : row.homeScore;
+
+    if (teamScore > opponentScore) {
+      won += 1;
+    } else if (teamScore === opponentScore) {
+      drawn += 1;
+    } else {
+      lost += 1;
+    }
+  }
+
   const creatorTeams = alias(teams, "stats_creator_teams");
   const opponentTeams = alias(teams, "stats_opponent_teams");
   const historyRows = await db
@@ -642,6 +673,9 @@ export async function getPlayerSeasonStats(userId: string) {
     seasonName: season.name,
     played,
     goals,
+    won,
+    drawn,
+    lost,
     average: played > 0 ? Math.round((goals / played) * 100) / 100 : 0,
     history: historyRows.map((row) => {
       const isCreator = row.teamId === row.creatorTeamId;
@@ -656,7 +690,106 @@ export async function getPlayerSeasonStats(userId: string) {
         opponentSlug: isCreator ? row.opponentSlug : row.creatorSlug,
         teamScore: isCreator ? row.homeScore : row.awayScore,
         opponentScore: isCreator ? row.awayScore : row.homeScore,
+        goals: goalsByMatch.get(row.matchId) ?? 0,
       };
     }),
+  };
+}
+
+export async function getTeamSeasonStats(teamId: string) {
+  const season = await getActiveSeason();
+
+  if (!season) {
+    return null;
+  }
+
+  const creatorTeams = alias(teams, "team_stats_creator");
+  const opponentTeams = alias(teams, "team_stats_opponent");
+  const rows = await db
+    .select({
+      matchId: matches.id,
+      scheduledAt: matches.scheduledAt,
+      format: matches.format,
+      creatorTeamId: matches.creatorTeamId,
+      creatorName: creatorTeams.name,
+      creatorSlug: creatorTeams.slug,
+      opponentName: opponentTeams.name,
+      opponentSlug: opponentTeams.slug,
+      homeScore: matchResults.homeScore,
+      awayScore: matchResults.awayScore,
+    })
+    .from(matches)
+    .innerJoin(creatorTeams, eq(matches.creatorTeamId, creatorTeams.id))
+    .leftJoin(opponentTeams, eq(matches.opponentTeamId, opponentTeams.id))
+    .innerJoin(matchResults, eq(matchResults.matchId, matches.id))
+    .where(
+      and(
+        eq(matches.seasonId, season.id),
+        eq(matches.isOfficial, true),
+        eq(matches.status, "validated"),
+        or(
+          eq(matches.creatorTeamId, teamId),
+          eq(matches.opponentTeamId, teamId),
+        ),
+      ),
+    )
+    .orderBy(asc(matches.scheduledAt));
+
+  let won = 0;
+  let drawn = 0;
+  let lost = 0;
+  let goalsFor = 0;
+  let goalsAgainst = 0;
+  let points = 0;
+
+  const history = rows.map((row) => {
+    const isCreator = row.creatorTeamId === teamId;
+    const teamScore = isCreator ? row.homeScore : row.awayScore;
+    const opponentScore = isCreator ? row.awayScore : row.homeScore;
+    const result =
+      teamScore > opponentScore
+        ? "win"
+        : teamScore < opponentScore
+          ? "loss"
+          : "draw";
+    const gained = result === "win" ? 3 : result === "draw" ? 1 : 0;
+
+    if (result === "win") {
+      won += 1;
+    } else if (result === "draw") {
+      drawn += 1;
+    } else {
+      lost += 1;
+    }
+
+    goalsFor += teamScore;
+    goalsAgainst += opponentScore;
+    points += gained;
+
+    return {
+      matchId: row.matchId,
+      scheduledAt: row.scheduledAt,
+      format: row.format,
+      opponentName: isCreator ? row.opponentName ?? "Rival" : row.creatorName,
+      opponentSlug: isCreator ? row.opponentSlug : row.creatorSlug,
+      teamScore,
+      opponentScore,
+      result,
+      points: gained,
+    };
+  });
+
+  return {
+    seasonId: season.id,
+    seasonName: season.name,
+    played: history.length,
+    won,
+    drawn,
+    lost,
+    goalsFor,
+    goalsAgainst,
+    goalDifference: goalsFor - goalsAgainst,
+    points,
+    history,
   };
 }
