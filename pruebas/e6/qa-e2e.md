@@ -10,7 +10,7 @@
 - Salud: **app + base OK**.
 - Integridad de datos: **6/6 chequeos OK**.
 - Permisos: admin accede a todo; jugador común es redirigido fuera de admin.
-- Tests automatizados: **31 archivos, 89 tests**.
+- Tests automatizados: **33 archivos, 95 tests**.
 - Build y typecheck OK.
 
 ## Smoke de rutas
@@ -68,14 +68,13 @@ Evidencia: `pruebas/e3/`, `pruebas/e4/`, `pruebas/e5/`, `pruebas/e6/`.
 
 ## Bug encontrado y corregido
 
-El contenedor local no leía `.env.local`, por lo que `ADMIN_EMAILS` quedaba vacío y el admin no funcionaba en `localhost:3000`.
+Ver lista completa en [`bugs.md`](bugs.md).
 
-Corrección:
-
-- `docker-compose.yml` ahora usa `env_file: .env.local` opcional.
-- Se quitaron las variables explícitas vacías que pisaban ese archivo.
-
-Verificado: `docker compose exec app printenv ADMIN_EMAILS` devuelve el email configurado.
+- Docker no leía `.env.local`.
+- Login de prueba deshabilitado en Docker.
+- Imágenes runtime daban 404.
+- Equipo archivado podía postularse.
+- Reportes no mostraban el jugador reportado.
 
 ## Pendientes de QA
 

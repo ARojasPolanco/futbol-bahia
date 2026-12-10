@@ -4,6 +4,8 @@
 
 - Local: Docker Compose con Postgres en `localhost:5433`.
 - El contenedor local lee `.env.local` de forma opcional.
+- `AUTH_DEV_LOGIN_LOCAL=true` habilita el login de prueba solo en el Docker local.
+- Las imágenes subidas en runtime viven en `public/uploads` y se pierden al recrear el contenedor.
 - Preview: Vercel.
 - Producción: Render con Docker + Neon.
 - Imágenes: Cloudinary en producción; local en desarrollo.

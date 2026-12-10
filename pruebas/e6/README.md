@@ -8,13 +8,15 @@
 - `tests/lib/profile.test.ts`: cálculo de edad y rechazo de menores.
 - `tests/lib/analytics.test.ts`: porcentajes y retención de equipos.
 - `tests/lib/monitoring.test.ts`: logueo de errores y webhook.
+- `tests/lib/dev-login.test.ts`: login de prueba habilitado solo donde corresponde.
+- `tests/lib/uploads.test.ts`: resolución segura de imágenes locales.
 - `tests/components/username-form.test.tsx`: consentimiento obligatorio.
 - Resto de la suite de E1–E5.
 
 Resultado:
 
-- **31 archivos de test**
-- **89 tests pasaron**
+- **33 archivos de test**
+- **95 tests pasaron**
 
 Salida completa: [`component-tests.txt`](component-tests.txt)  
 Typecheck: [`typecheck.txt`](typecheck.txt)  
@@ -119,4 +121,4 @@ El detalle del smoke, permisos e integridad está en [`qa-e2e.md`](qa-e2e.md).
 - Rutas públicas: 10/10.
 - Rutas protegidas: 14/14 redirigen a login.
 - Integridad: 6/6 chequeos.
-- Bug corregido: el contenedor local no leía `.env.local`.
+- Bugs corregidos: [`bugs.md`](bugs.md).
