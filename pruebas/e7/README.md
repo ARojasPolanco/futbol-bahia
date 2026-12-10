@@ -94,17 +94,82 @@ Capturas:
 - `07-partidos-desktop.png`
 - `07b-partidos-mobile.png`
 
+## Canchas
+
+- Grid de complejos con formatos, dirección, teléfono, precio y reserva.
+- Empty state.
+- Mobile en una columna.
+
+Capturas:
+
+- `08-canchas-desktop.png`
+- `08b-canchas-mobile.png`
+
+## Buscar
+
+- Buscador con resultado en tarjeta.
+- Estado inicial y sin resultados.
+- Mobile en una columna.
+
+Captura: `09-buscar-desktop.png`
+
+## Equipo público
+
+- Hero con escudo, formatos, zona, estado y plantel.
+- Posiciones por formato, copas y jugadores.
+- Capitán y reporte de equipo.
+- Mobile apilado.
+
+Captura: `10-equipo-publico-desktop.png`
+
+## Jugador público
+
+- Avatar circular de 5 cm.
+- Perfil deportivo en grilla.
+- Estadísticas y últimos partidos.
+- Mobile apilado.
+
+Capturas:
+
+- `11-jugador-publico-desktop.png`
+- `11b-jugador-mobile.png`
+
+## Cuenta
+
+- Hero de perfil con avatar, estado y accesos.
+- Datos deportivos en tarjetas.
+- Acciones de cuenta.
+
+Captura: `12-cuenta-desktop.png`
+
+## Mi equipo
+
+- Hero del equipo con escudo y acciones.
+- Plantel con roles y acciones de capitán.
+- Invitaciones y link de registro.
+
+Captura: `13-equipo-desktop.png`
+
+## Invitaciones
+
+- Encabezado “Pendientes.”.
+- Empty state y tarjetas de invitación.
+
+Captura: `14-invitaciones-desktop.png`
+
 ## Verificación
 
 - **33 archivos de test**
 - **95 tests pasando**
 - Typecheck y build OK.
-- Home y tabla verificados con Chrome headless en 1440 px y 500 px.
+- Home, tabla, goleadores, podios, partidos, canchas, buscar, equipo, jugador, cuenta e invitaciones.
+- Verificadas con Chrome headless en 1440 px y 500 px.
 
 ## Pendientes del rediseño
 
-- Canchas, buscar, equipo, jugador y perfil público.
 - Formularios de partido, resultado, equipo, perfil y canchas.
+- Detalle de partido.
 - Panel de administración completo.
+- Páginas de onboarding, invitación por link y errores.
 - Estados vacíos y mensajes de error en todas las pantallas.
 - Revisión de accesibilidad y contraste final.
