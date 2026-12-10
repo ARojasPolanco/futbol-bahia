@@ -157,18 +157,41 @@ Captura: `13-equipo-desktop.png`
 
 Captura: `14-invitaciones-desktop.png`
 
+## Detalle de partido
+
+- Hero con local, visitante, formato, fecha, cancha y estado.
+- Detalle en grilla.
+- Marcador e historial de versiones.
+- Acciones de resultado, postulaciones, invitaciones, guests y reprogramación.
+
+Capturas:
+
+- `15-partido-detalle-desktop.png`
+- `15b-partido-detalle-mobile.png`
+
+## Formularios
+
+- Crear partido con header/footer y formulario en panel.
+- Perfil deportivo con grilla de dos columnas.
+- Crear y editar equipo con el mismo shell.
+- Inputs, selects y fieldsets unificados.
+
+Capturas:
+
+- `16-crear-partido-desktop.png`
+- `16b-crear-partido-mobile.png`
+- `17-perfil-form-desktop.png`
+
 ## Verificación
 
 - **33 archivos de test**
 - **95 tests pasando**
 - Typecheck y build OK.
-- Home, tabla, goleadores, podios, partidos, canchas, buscar, equipo, jugador, cuenta e invitaciones.
+- Home, tabla, goleadores, podios, partidos, canchas, buscar, equipo, jugador, cuenta, invitaciones, detalle de partido y formularios.
 - Verificadas con Chrome headless en 1440 px y 500 px.
 
 ## Pendientes del rediseño
 
-- Formularios de partido, resultado, equipo, perfil y canchas.
-- Detalle de partido.
 - Panel de administración completo.
 - Páginas de onboarding, invitación por link y errores.
 - Estados vacíos y mensajes de error en todas las pantallas.
