@@ -2,7 +2,7 @@
 
 **Fecha:** 10 de diciembre de 2026  
 **Dirección:** claro y minimalista.  
-**Alcance:** sistema de diseño base, header/footer compartidos, menú mobile, home y tabla de posiciones.
+**Alcance:** sistema de diseño base, header/footer compartidos, menú mobile, home, tabla, goleadores, podios y partidos.
 
 ## Sistema de diseño
 
@@ -56,6 +56,44 @@ Capturas:
 - `03-tabla-desktop.png`
 - `04-tabla-mobile.png`
 
+## Goleadores
+
+- Encabezado con temporada y aviso de invitados/autogoles.
+- Tabs de formato.
+- Tabla con top 3 resaltado.
+- Columnas jugador, equipo y goles.
+- Empty state con acceso a partidos.
+
+Capturas:
+
+- `05-goleadores-desktop.png`
+- `05b-goleadores-mobile.png`
+
+## Podios
+
+- Encabezado “Podios.”.
+- Temporada cerrada con cantidad de divisiones.
+- Podios por formato con copas.
+- Links de equipo sin subrayado.
+- Empty state.
+
+Captura:
+
+- `06-podios-desktop.png`
+
+## Partidos
+
+- Encabezado “Buscando rival.”.
+- Botón crear partido.
+- Tarjetas con fecha, equipo, formato, cancha, nivel y precio.
+- Estado “Buscando rival” y flecha de acción.
+- Mobile en dos columnas con estado abajo.
+
+Capturas:
+
+- `07-partidos-desktop.png`
+- `07b-partidos-mobile.png`
+
 ## Verificación
 
 - **33 archivos de test**
@@ -65,7 +103,6 @@ Capturas:
 
 ## Pendientes del rediseño
 
-- Goleadores, podios y partidos.
 - Canchas, buscar, equipo, jugador y perfil público.
 - Formularios de partido, resultado, equipo, perfil y canchas.
 - Panel de administración completo.
