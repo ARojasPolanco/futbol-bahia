@@ -126,6 +126,8 @@ export default async function Home({
       <footer>
         <span>Fútbol Bahía · Beta</span>
         <span>
+          <Link href="/como-funciona">Cómo funciona</Link> ·{" "}
+          <Link href="/faq">FAQ</Link> ·{" "}
           <Link href="/legal/terminos">Términos</Link> ·{" "}
           <Link href="/legal/privacidad">Privacidad</Link>
         </span>

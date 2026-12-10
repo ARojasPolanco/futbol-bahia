@@ -490,6 +490,29 @@ input[type="file"] {
   color: var(--muted);
 }
 
+.faq-list {
+  display: grid;
+  gap: 8px;
+}
+
+.faq-item {
+  padding: 12px 14px;
+  background: var(--surface-deep);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.faq-item p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
 .player-list {
   display: grid;
   gap: 12px;
