@@ -193,8 +193,10 @@ Capturas:
 Capturas:
 
 - `18-admin-panel-desktop.png`
+- `18b-admin-panel-mobile.png`
 - `19-admin-usuarios-desktop.png`
 - `20-admin-equipos-desktop.png`
+- `20b-admin-equipos-mobile.png`
 - `21-admin-reportes-desktop.png`
 - `22-admin-sanciones-desktop.png`
 - `23-admin-disputas-desktop.png`
