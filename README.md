@@ -2,7 +2,7 @@
 
 **Plan de producto v0.3 — borrador para validación**  
 **Fecha:** 6-7 de diciembre de 2026  
-**Estado:** E0 completo. E1 implementado. E2.1 implementado. E3.2 implementado. E4.1 y E4.2 implementados con divisiones F5/F7/F9/F11, cierre de temporada, podios, goleadores, disputas, correcciones versionadas y estadísticas de jugador. E5 completo con reportes, sanciones, bloqueos en partidos e invitaciones, apelaciones, notificaciones in-app, email de sanciones, auditoría y panel de administración. E6.1 a E6.4 implementados con legal, edad, consentimiento, backups, playbook, analítica, monitoreo, QA y beta local con 10 equipos, 3 complejos y carga; quedan beta real, dispositivos y credenciales.  
+**Estado:** E0 completo. E1 implementado. E2.1 implementado. E3.2 implementado. E4.1 y E4.2 implementados con divisiones F5/F7/F9/F11, cierre de temporada, podios, goleadores, disputas, correcciones versionadas y estadísticas de jugador. E5 completo con reportes, sanciones, bloqueos en partidos e invitaciones, apelaciones, notificaciones in-app, email de sanciones, auditoría y panel de administración. E6.1 a E6.4 implementados con legal, edad, consentimiento, backups, playbook, analítica, monitoreo, QA y beta local con 10 equipos, 3 complejos y carga. E7.1 en curso: rediseño visual claro con shell, home y tabla; quedan beta real, dispositivos, credenciales y el resto de las pantallas.  
 **Decisiones iniciales:** D01-D06 y D21-D23 cerradas, y reglas de puntos definidas.  
 **Stack:** Next.js + Postgres; Render free (Docker) para producción, Vercel para previews, Neon y Cloudinary.
 
