@@ -181,6 +181,7 @@ export async function getTeamIdsForUser(userId: string) {
 
 export async function getReportsForUser(userId: string, teamIds: string[]) {
   const targetConditions = [eq(reports.reportedUserId, userId)];
+  const reportedUsers = alias(users, "my_report_reported");
 
   if (teamIds.length > 0) {
     targetConditions.push(inArray(reports.reportedTeamId, teamIds));
@@ -190,9 +191,14 @@ export async function getReportsForUser(userId: string, teamIds: string[]) {
     .select({
       report: reports,
       targetTeam: teams,
+      reportedUser: reportedUsers,
     })
     .from(reports)
     .leftJoin(teams, eq(reports.reportedTeamId, teams.id))
+    .leftJoin(
+      reportedUsers,
+      eq(reports.reportedUserId, reportedUsers.id),
+    )
     .where(
       or(
         eq(reports.reporterUserId, userId),

@@ -45,15 +45,15 @@ export default async function ReportsPage() {
       ) : (
         <section className="panel">
           <div className="roster-list">
-            {rows.map(({ report, targetTeam }) => (
+            {rows.map(({ report, targetTeam, reportedUser }) => (
               <div key={report.id} className="roster-row">
                 <div>
                   <strong>
                     {REPORT_CATEGORIES[report.category] ?? report.category}
                   </strong>
                   <span>
-                    {report.reportedUserId
-                      ? "Jugador reportado"
+                    {reportedUser
+                      ? `${reportedUser.name ?? "Jugador"} (@${reportedUser.username})`
                       : targetTeam?.name ?? "Partido reportado"}{" "}
                     · {report.createdAt.toLocaleDateString("es-AR")}
                   </span>
