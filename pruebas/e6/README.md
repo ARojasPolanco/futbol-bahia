@@ -102,7 +102,6 @@ Build: [`build.txt`](build.txt)
 
 ## Pendientes de E6
 
-- Monitoreo externo con proveedor (Sentry, Better Stack u otro).
 - Backups automáticos programados y restauración periódica.
 - QA end-to-end de todos los flujos.
 - Carga de 3 complejos reales.
