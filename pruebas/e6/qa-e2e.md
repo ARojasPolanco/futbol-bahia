@@ -5,7 +5,7 @@
 
 ## Resultado general
 
-- Rutas públicas: **10/10 OK**.
+- Rutas públicas: **12/12 OK**.
 - Rutas protegidas sin sesión: **14/14 redirigen a login**.
 - Salud: **app + base OK**.
 - Integridad de datos: **6/6 chequeos OK**.
@@ -27,6 +27,8 @@ Script: `scripts/qa-smoke.ps1`.
 | `/partidos` | 200 | OK |
 | `/canchas` | 200 | OK |
 | `/buscar` | 200 | OK |
+| `/como-funciona` | 200 | OK |
+| `/faq` | 200 | OK |
 | `/legal/terminos` | 200 | OK |
 | `/legal/privacidad` | 200 | OK |
 | `/api/health` | 200 + DB OK | OK |

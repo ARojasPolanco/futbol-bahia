@@ -1,7 +1,7 @@
-# E6.1, E6.2 y E6.3 — Legal, operación, analítica, monitoreo y QA
+# E6.1 a E6.4 — Legal, operación, QA y beta local
 
 **Fecha:** 10 de diciembre de 2026  
-**Alcance:** términos y privacidad, edad mínima 18, consentimiento, backups, playbook de soporte, pantallas de error, analítica, monitoreo y QA end-to-end.
+**Alcance:** términos y privacidad, cómo funciona, FAQs, edad mínima 18, consentimiento, backups manuales, playbook de soporte, pantallas de error, analítica, monitoreo, QA end-to-end y beta local con 10 equipos, 3 complejos y carga.
 
 ## Tests
 
@@ -25,7 +25,8 @@ Build: [`build.txt`](build.txt)
 ## Legal y consentimiento
 
 - `/legal/terminos` y `/legal/privacidad` publicados.
-- Ambos documentos están marcados como **versión beta sujeta a revisión legal**.
+- `/como-funciona` y `/faq` publicados.
+- Los documentos legales están marcados como **versión beta sujeta a revisión legal**.
 - El login de desarrollo exige aceptar términos y privacidad.
 - El onboarding de usuario también exige aceptación y confirma 18 años.
 - La aceptación se guarda en `users.terms_accepted_at`.
@@ -102,15 +103,52 @@ Build: [`build.txt`](build.txt)
 
 ![Analítica](03-analitica.jpeg)
 
+### 4. Flujo de partido completo
+
+![Flujo de partido](04-flujo-partido.jpeg)
+
+### 5. Tabla con 10 equipos
+
+![Tabla 10 equipos](05-tabla-10-equipos.jpeg)
+
+### 6. Goleadores con datos de beta
+
+![Goleadores beta](06-goleadores-beta.jpeg)
+
+### 7. Cómo funciona
+
+![Cómo funciona](07-como-funciona.jpeg)
+
+### 8. Preguntas frecuentes
+
+![FAQ](08-faq.jpeg)
+
+### 9. Tres complejos
+
+![Complejos](09-canchas-3-complejos.jpeg)
+
+### 10. Privacidad
+
+![Privacidad](10-privacidad.jpeg)
+
+## Beta local
+
+Detalle completo en [`beta-test.md`](beta-test.md).
+
+- 10 equipos.
+- 40 jugadores.
+- 3 complejos.
+- 40 partidos.
+- Flujo completo: crear, postular, aceptar, cargar resultado, confirmar y ver tabla.
+- Carga: 2.700 requests, 0 errores, P95 97,6 ms.
+
 ## Pendientes de E6
 
+- Repetir con equipos y complejos reales.
 - Pruebas en dispositivos reales.
-- Pruebas de carga.
-- Backups automáticos programados y restauración periódica.
-- Carga de 3 complejos reales.
-- Onboarding asistido de 10 equipos.
-- 20 partidos oficiales validados.
-- Revisión legal profesional de términos y privacidad.
+- Onboarding asistido de 10 equipos reales.
+- 20 partidos oficiales reales validados.
+- Revisión legal profesional de términos, privacidad, cómo funciona y FAQs.
 - Corrección de bugs P0/P1 de la beta.
 
 ## QA end-to-end
@@ -118,7 +156,7 @@ Build: [`build.txt`](build.txt)
 El detalle del smoke, permisos e integridad está en [`qa-e2e.md`](qa-e2e.md).
 
 - Script: `scripts/qa-smoke.ps1`.
-- Rutas públicas: 10/10.
+- Rutas públicas: 12/12.
 - Rutas protegidas: 14/14 redirigen a login.
 - Integridad: 6/6 chequeos.
 - Bugs corregidos: [`bugs.md`](bugs.md).

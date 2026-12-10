@@ -76,4 +76,4 @@ sin restauración probada no cuenta.
 
 - Auto-confirmación a las 48 horas: hoy se ejecuta al abrir `/tabla`.
 - Cierre de temporada: manual desde administración.
-- Backups automáticos: pendiente de configurar en Render/Neon.
+- Backups: manuales con `scripts/backup-db.ps1`; no se programa automatización por ahora.

@@ -13,7 +13,7 @@ Esta carpeta guarda la evidencia de cada fase: tests de componentes, salida de c
 | E3 — errores | Validaciones, permisos, duplicados y solapamientos. | [`e3/errores/`](e3/errores/) |
 | E4 | Temporada, resultado, confirmación, divisiones, copas, podios, goleadores, disputas, correcciones y estadísticas. | [`e4/`](e4/) |
 | E5 | Reportes, sanciones, apelaciones, notificaciones, email de sanciones, auditoría, panel, métricas e imágenes locales. | [`e5/`](e5/) |
-| E6.1 a E6.3 | Legal, edad, consentimiento, backups, playbook, analítica, monitoreo y QA end-to-end. | [`e6/`](e6/) |
+| E6.1 a E6.4 | Legal, edad, consentimiento, backups, playbook, analítica, monitoreo, QA y beta local con 10 equipos y 3 complejos. | [`e6/`](e6/) |
 
 ## Cómo se ejecutan los tests
 
