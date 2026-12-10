@@ -11,6 +11,8 @@ $public = @(
   "/partidos",
   "/canchas",
   "/buscar",
+  "/como-funciona",
+  "/faq",
   "/legal/terminos",
   "/legal/privacidad"
 )

@@ -1,0 +1,15 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "durationSeconds": 15,
+  "concurrency": 20,
+  "total": 2700,
+  "errors": 0,
+  "rps": 179.6,
+  "averageMs": 63.3,
+  "p50Ms": 63,
+  "p95Ms": 97.6,
+  "p99Ms": 128.6,
+  "statuses": {
+    "200": 2700
+  }
+}
