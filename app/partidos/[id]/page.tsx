@@ -21,6 +21,8 @@ import { MatchApplicationForm } from "@/components/match-application-form";
 import { MatchInviteForm } from "@/components/match-invite-form";
 import { RescheduleForm } from "@/components/reschedule-form";
 import { ResultForm } from "@/components/result-form";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import {
   formatMatchDate,
   formatMatchPrice,
@@ -278,7 +280,8 @@ export default async function MatchPage({
     }));
   const pendingDirectInvites = directInvites.filter(
     (item) => item.invite.status === "pending",
-  );  const pendingPlayerInvites = playerInvites.filter(
+  );
+  const pendingPlayerInvites = playerInvites.filter(
     (item) =>
       item.invite.teamId === operatorTeamId &&
       item.invite.status === "pending",
@@ -288,19 +291,41 @@ export default async function MatchPage({
   );
 
   return (
-    <main className="shell">
-      <Link className="back-link" href="/partidos">
-        Volver a partidos
-      </Link>
+    <>
+      <SiteHeader />
+      <main className="shell">
+        <Link className="back-link" href="/partidos">
+          Volver a partidos
+        </Link>
 
-      <p className="eyebrow">Partido</p>
-      <h1 className="title">
-        {creatorTeam.name}
-        {opponentTeam ? ` vs ${opponentTeam.name}` : " busca rival"}
-      </h1>
-      <p className="lead">
-        {match.format} · {formatMatchDate(match.scheduledAt)} · {venue.name}
-      </p>
+        <section className="match-hero">
+          <div className="match-hero-teams">
+            <div>
+              <span className="eyebrow">Local</span>
+              <strong>{creatorTeam.name}</strong>
+            </div>
+            <span className="match-hero-vs">vs</span>
+            <div>
+              <span className="eyebrow">Visitante</span>
+              <strong>{opponentTeam?.name ?? "Busca rival"}</strong>
+            </div>
+          </div>
+          <p className="muted">
+            {match.format} · {formatMatchDate(match.scheduledAt)} ·{" "}
+            {venue.name}
+          </p>
+          <div className="profile-actions">
+            <span className="role-pill">
+              {MATCH_STATUS_LABELS[match.status] ?? match.status}
+            </span>
+            <span className="role-pill">
+              {match.isOfficial ? "Oficial" : "Amistoso"}
+            </span>
+            <span className="role-pill">
+              {formatMatchPrice(match.pricePerTeam)} por equipo
+            </span>
+          </div>
+        </section>
 
       {warning === "duplicate" ? (
         <p className="notice">
@@ -331,7 +356,7 @@ export default async function MatchPage({
           </div>
         </div>
 
-        <dl className="details">
+        <dl className="detail-grid">
           <div>
             <dt>Cancha</dt>
             <dd>
@@ -674,6 +699,8 @@ export default async function MatchPage({
           </form>
         </section>
       ) : null}
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

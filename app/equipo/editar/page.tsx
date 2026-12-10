@@ -5,6 +5,8 @@ import { auth } from "@/auth";
 import { db } from "@/db";
 import { teamFormats, teamMemberships, teams } from "@/db/schema";
 import { TeamForm } from "@/components/team-form";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { updateTeam } from "../actions";
 
@@ -53,28 +55,36 @@ export default async function EditTeamPage() {
     .where(eq(teamFormats.teamId, team.id));
 
   return (
-    <main className="shell narrow">
-      <Link className="back-link" href="/equipo">
-        Volver a mi equipo
-      </Link>
-      <p className="eyebrow">Editar equipo</p>
-      <h1 className="title">Datos del equipo.</h1>
+    <>
+      <SiteHeader />
+      <main className="shell narrow">
+        <Link className="back-link" href="/equipo">
+          Volver a mi equipo
+        </Link>
+        <section className="page-head">
+          <div>
+            <p className="eyebrow">Editar equipo</p>
+            <h1 className="title">Datos del equipo.</h1>
+          </div>
+        </section>
 
-      <section className="panel">
-        <TeamForm
-          action={updateTeam}
-          submitLabel="Guardar cambios"
-          defaults={{
-            teamId: team.id,
-            name: team.name,
-            format: team.format,
-            formats: formats.map((row) => row.format),
-            zone: team.zone,
-            logoUrl: team.logoUrl,
-            cloudinaryConfigured: isCloudinaryConfigured(),
-          }}
-        />
-      </section>
-    </main>
+        <section className="panel">
+          <TeamForm
+            action={updateTeam}
+            submitLabel="Guardar cambios"
+            defaults={{
+              teamId: team.id,
+              name: team.name,
+              format: team.format,
+              formats: formats.map((row) => row.format),
+              zone: team.zone,
+              logoUrl: team.logoUrl,
+              cloudinaryConfigured: isCloudinaryConfigured(),
+            }}
+          />
+        </section>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

@@ -5,6 +5,8 @@ import { auth } from "@/auth";
 import { db } from "@/db";
 import { teamFormats, teamMemberships, teams, venues } from "@/db/schema";
 import { MatchForm } from "@/components/match-form";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { isVenueAdmin } from "@/lib/admin";
 import { createMatch } from "../actions";
 
@@ -57,16 +59,22 @@ export default async function CreateMatchPage() {
   const allowedFormats = teamFormatRows.map((row) => row.format);
 
   return (
-    <main className="shell narrow">
-      <Link className="back-link" href="/partidos">
-        Volver a partidos
-      </Link>
-      <p className="eyebrow">Nuevo partido</p>
-      <h1 className="title">Buscá rival.</h1>
-      <p className="lead">
-        Publicá el partido con cancha, fecha, hora y precio. El rival se
-        postula y vos elegís.
-      </p>
+    <>
+      <SiteHeader />
+      <main className="shell narrow">
+        <Link className="back-link" href="/partidos">
+          Volver a partidos
+        </Link>
+        <section className="page-head">
+          <div>
+            <p className="eyebrow">Nuevo partido</p>
+            <h1 className="title">Buscá rival.</h1>
+            <p className="lead">
+              Publicá el partido con cancha, fecha, hora y precio. El rival se
+              postula y vos elegís.
+            </p>
+          </div>
+        </section>
 
       {team.status === "incomplete" ? (
         <p className="notice">
@@ -110,6 +118,8 @@ export default async function CreateMatchPage() {
           />
         </section>
       )}
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
