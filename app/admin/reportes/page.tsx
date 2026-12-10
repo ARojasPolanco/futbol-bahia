@@ -51,25 +51,16 @@ export default async function AdminReportsPage({
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/admin">Panel</Link>
-          <Link href="/tabla">Tabla</Link>
-          <Link href="/admin/disputas">Disputas</Link>
-          <Link href="/admin/resultados">Resultados</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/auditoria">Auditoría</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Reportes.</h1>
-      <p className="lead">
-        Casos reportados por la comunidad. Al resolver, ambas partes reciben
-        una notificación y la acción queda auditada.
-      </p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Reportes.</h1>
+          <p className="lead">
+            Casos reportados por la comunidad. Al resolver, ambas partes
+            reciben una notificación y la acción queda auditada.
+          </p>
+        </div>
+      </section>
 
       {ok ? <p className="success">Reporte resuelto.</p> : null}
 

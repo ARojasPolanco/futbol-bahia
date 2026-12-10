@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { isAdmin } from "@/lib/admin";
@@ -21,21 +20,13 @@ export default async function AdminAuditPage() {
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/admin">Panel</Link>
-          <Link href="/admin/disputas">Disputas</Link>
-          <Link href="/admin/resultados">Resultados</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/auditoria">Auditoría</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Auditoría.</h1>
-      <p className="lead">Últimas 100 acciones sensibles del sistema.</p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Auditoría.</h1>
+          <p className="lead">Últimas 100 acciones sensibles del sistema.</p>
+        </div>
+      </section>
 
       <section className="panel">
         {logs.length === 0 ? (

@@ -1,5 +1,4 @@
 import { desc } from "drizzle-orm";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
@@ -28,28 +27,16 @@ export default async function AdminVenuesPage() {
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/admin">Panel</Link>
-          <Link href="/canchas">Canchas</Link>
-          <Link href="/partidos">Partidos</Link>
-          <Link href="/admin/temporada">Temporada</Link>
-          <Link href="/admin/disputas">Disputas</Link>
-          <Link href="/admin/resultados">Resultados</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/auditoria">Auditoría</Link>
-          <Link href="/cuenta">Mi cuenta</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Canchas.</h1>
-      <p className="lead">
-        Cargá los perfiles que los equipos van a poder elegir al crear un
-        partido.
-      </p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Canchas.</h1>
+          <p className="lead">
+            Cargá los perfiles que los equipos van a poder elegir al crear un
+            partido.
+          </p>
+        </div>
+      </section>
 
       <section className="panel">
         <VenueForm action={createVenue} />

@@ -76,22 +76,15 @@ export default async function AdminUsersPage({
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/admin">Panel</Link>
-          <Link href="/admin/equipos">Equipos</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/analitica">Analítica</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Usuarios.</h1>
-      <p className="lead">
-        Jugadores registrados, equipo actual y sanciones activas.
-      </p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Usuarios.</h1>
+          <p className="lead">
+            Jugadores registrados, equipo actual y sanciones activas.
+          </p>
+        </div>
+      </section>
 
       <section className="panel">
         <form action="/admin/usuarios" method="get" className="form search-form">

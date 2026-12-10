@@ -1,5 +1,4 @@
 import { isNotNull } from "drizzle-orm";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
@@ -68,22 +67,16 @@ export default async function AdminSanctionsPage({
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/admin">Panel</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/auditoria">Auditoría</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Sanciones.</h1>
-      <p className="lead">
-        Aplicá advertencias, suspensiones, restricciones, bans o pérdida de
-        puntos. Una sanción activa bloquea las acciones que correspondan.
-      </p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Sanciones.</h1>
+          <p className="lead">
+            Aplicá advertencias, suspensiones, restricciones, bans o pérdida de
+            puntos. Una sanción activa bloquea las acciones que correspondan.
+          </p>
+        </div>
+      </section>
 
       {ok ? <p className="success">{OK_MESSAGES[ok] ?? "Listo."}</p> : null}
       {error ? (

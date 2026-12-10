@@ -1,5 +1,4 @@
 import { and, count, desc, eq, gte, inArray, isNotNull, isNull } from "drizzle-orm";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
@@ -173,23 +172,16 @@ export default async function AdminAnalyticsPage() {
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/admin">Panel</Link>
-          <Link href="/admin/usuarios">Usuarios</Link>
-          <Link href="/admin/equipos">Equipos</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/analitica">Analítica</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Analítica.</h1>
-      <p className="lead">
-        Activación, partidos, confirmación y retención de los últimos 30 días.
-      </p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Analítica.</h1>
+          <p className="lead">
+            Activación, partidos, confirmación y retención de los últimos 30
+            días.
+          </p>
+        </div>
+      </section>
 
       <section className="panel">
         <p className="eyebrow">Métricas</p>

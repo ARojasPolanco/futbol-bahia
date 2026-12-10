@@ -1,6 +1,5 @@
 import { asc, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
@@ -54,28 +53,16 @@ export default async function AdminDisputesPage({
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/admin">Panel</Link>
-          <Link href="/tabla">Tabla</Link>
-          <Link href="/goleadores">Goleadores</Link>
-          <Link href="/admin/canchas">Canchas</Link>
-          <Link href="/admin/temporada">Temporada</Link>
-          <Link href="/admin/disputas">Disputas</Link>
-          <Link href="/admin/resultados">Resultados</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/auditoria">Auditoría</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Disputas.</h1>
-      <p className="lead">
-        Revisá el motivo y la evidencia. Al resolver, la tabla y los
-        goleadores se recalculan.
-      </p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Disputas.</h1>
+          <p className="lead">
+            Revisá el motivo y la evidencia. Al resolver, la tabla y los
+            goleadores se recalculan.
+          </p>
+        </div>
+      </section>
 
       {ok ? (
         <p className="success">Disputa resuelta y tabla recalculada.</p>

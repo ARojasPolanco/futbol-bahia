@@ -1,5 +1,4 @@
 import { desc } from "drizzle-orm";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
@@ -29,30 +28,16 @@ export default async function AdminSeasonPage() {
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/admin">Panel</Link>
-          <Link href="/tabla">Tabla</Link>
-          <Link href="/goleadores">Goleadores</Link>
-          <Link href="/podios">Podios</Link>
-          <Link href="/admin/canchas">Canchas</Link>
-          <Link href="/admin/temporada">Temporada</Link>
-          <Link href="/admin/disputas">Disputas</Link>
-          <Link href="/admin/resultados">Resultados</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/auditoria">Auditoría</Link>
-          <Link href="/cuenta">Mi cuenta</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Temporada.</h1>
-      <p className="lead">
-        Creá el ciclo de 6 meses que va a alimentar la tabla de posiciones. Al
-        cerrar la temporada se generan los podios por formato.
-      </p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Temporada.</h1>
+          <p className="lead">
+            Creá el ciclo de 6 meses que va a alimentar la tabla de posiciones.
+            Al cerrar la temporada se generan los podios por formato.
+          </p>
+        </div>
+      </section>
 
       {activeSeason ? (
         <section className="panel">

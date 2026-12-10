@@ -76,26 +76,17 @@ export default async function AdminDashboardPage() {
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/tabla">Tabla</Link>
-          <Link href="/admin/usuarios">Usuarios</Link>
-          <Link href="/admin/equipos">Equipos</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/auditoria">Auditoría</Link>
-          <Link href="/admin/analitica">Analítica</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Panel.</h1>
-      <p className="lead">
-        {season?.name
-          ? `Temporada activa: ${season.name}.`
-          : "No hay temporada activa."}
-      </p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Panel.</h1>
+          <p className="lead">
+            {season?.name
+              ? `Temporada activa: ${season.name}.`
+              : "No hay temporada activa."}
+          </p>
+        </div>
+      </section>
 
       <section className="panel">
         <p className="eyebrow">Métricas operativas</p>

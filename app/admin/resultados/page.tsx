@@ -56,28 +56,16 @@ export default async function AdminResultsPage({
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/admin">Panel</Link>
-          <Link href="/tabla">Tabla</Link>
-          <Link href="/goleadores">Goleadores</Link>
-          <Link href="/admin/canchas">Canchas</Link>
-          <Link href="/admin/temporada">Temporada</Link>
-          <Link href="/admin/disputas">Disputas</Link>
-          <Link href="/admin/resultados">Resultados</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/auditoria">Auditoría</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Resultados.</h1>
-      <p className="lead">
-        Corregí un marcador validado. Cada corrección queda versionada con
-        motivo, autor y fecha, y recalcula la tabla.
-      </p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Resultados.</h1>
+          <p className="lead">
+            Corregí un marcador validado. Cada corrección queda versionada con
+            motivo, autor y fecha, y recalcula la tabla.
+          </p>
+        </div>
+      </section>
 
       {ok ? (
         <p className="success">

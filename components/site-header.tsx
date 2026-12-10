@@ -34,13 +34,14 @@ export async function SiteHeader({ variant = "public" }: SiteHeaderProps) {
     { href: "/admin/sanciones", label: "Sanciones" },
     { href: "/admin/disputas", label: "Disputas" },
     { href: "/admin/resultados", label: "Resultados" },
+    { href: "/admin/canchas", label: "Canchas" },
+    { href: "/admin/temporada", label: "Temporada" },
     { href: "/admin/analitica", label: "Analítica" },
     { href: "/admin/auditoria", label: "Auditoría" },
     { href: "/tabla", label: "Ver sitio" },
   ];
   const links = variant === "admin" ? adminLinks : publicLinks;
-  const secondaryLinks =
-    variant === "admin" ? adminLinks.slice(1) : accountLinks;
+  const secondaryLinks = variant === "admin" ? [] : accountLinks;
 
   return (
     <header className="site-header">

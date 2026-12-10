@@ -70,23 +70,16 @@ export default async function AdminTeamsPage({
 
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/admin">Panel</Link>
-          <Link href="/admin/usuarios">Usuarios</Link>
-          <Link href="/admin/reportes">Reportes</Link>
-          <Link href="/admin/sanciones">Sanciones</Link>
-          <Link href="/admin/analitica">Analítica</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Administración</p>
-      <h1 className="title">Equipos.</h1>
-      <p className="lead">
-        Plantel, formatos, capitán y sanciones activas. Podés cambiar el estado
-        del equipo.
-      </p>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Administración</p>
+          <h1 className="title">Equipos.</h1>
+          <p className="lead">
+            Plantel, formatos, capitán y sanciones activas. Podés cambiar el
+            estado del equipo.
+          </p>
+        </div>
+      </section>
 
       {ok ? <p className="success">Estado del equipo actualizado.</p> : null}
       {error ? (
