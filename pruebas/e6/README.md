@@ -1,7 +1,7 @@
-# E6.1 y E6.2 — Legal, operación, analítica y monitoreo
+# E6.1, E6.2 y E6.3 — Legal, operación, analítica, monitoreo y QA
 
-**Fecha:** 9 de diciembre de 2026  
-**Alcance:** términos y privacidad, edad mínima 18, consentimiento, backups, playbook de soporte, pantallas de error, analítica y monitoreo.
+**Fecha:** 10 de diciembre de 2026  
+**Alcance:** términos y privacidad, edad mínima 18, consentimiento, backups, playbook de soporte, pantallas de error, analítica, monitoreo y QA end-to-end.
 
 ## Tests
 
@@ -102,10 +102,21 @@ Build: [`build.txt`](build.txt)
 
 ## Pendientes de E6
 
+- Pruebas en dispositivos reales.
+- Pruebas de carga.
 - Backups automáticos programados y restauración periódica.
-- QA end-to-end de todos los flujos.
 - Carga de 3 complejos reales.
 - Onboarding asistido de 10 equipos.
 - 20 partidos oficiales validados.
 - Revisión legal profesional de términos y privacidad.
 - Corrección de bugs P0/P1 de la beta.
+
+## QA end-to-end
+
+El detalle del smoke, permisos e integridad está en [`qa-e2e.md`](qa-e2e.md).
+
+- Script: `scripts/qa-smoke.ps1`.
+- Rutas públicas: 10/10.
+- Rutas protegidas: 14/14 redirigen a login.
+- Integridad: 6/6 chequeos.
+- Bug corregido: el contenedor local no leía `.env.local`.

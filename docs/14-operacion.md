@@ -3,6 +3,7 @@
 ## Entornos
 
 - Local: Docker Compose con Postgres en `localhost:5433`.
+- El contenedor local lee `.env.local` de forma opcional.
 - Preview: Vercel.
 - Producción: Render con Docker + Neon.
 - Imágenes: Cloudinary en producción; local en desarrollo.
@@ -65,8 +66,9 @@ sin restauración probada no cuenta.
 4. `docker compose build`
 5. `docker compose up -d app`
 6. `GET /api/health`
-7. Revisar `/admin` y los flujos críticos.
-8. Verificar migraciones aplicadas.
+7. `.\scripts\qa-smoke.ps1`
+8. Revisar `/admin` y los flujos críticos.
+9. Verificar migraciones aplicadas.
 
 ## Jobs pendientes
 
