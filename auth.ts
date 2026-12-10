@@ -5,10 +5,9 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { trackEvent } from "@/lib/analytics";
+import { isDevLoginEnabled } from "@/lib/dev-login";
 
-const devLoginEnabled =
-  process.env.NODE_ENV !== "production" &&
-  process.env.AUTH_DEV_LOGIN === "true";
+const devLoginEnabled = isDevLoginEnabled();
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,

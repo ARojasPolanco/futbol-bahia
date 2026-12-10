@@ -7,6 +7,7 @@ import { invitations, teamMemberships, teams, users } from "@/db/schema";
 import { SignInButtons } from "@/components/sign-in-buttons";
 import { signInWithDev, signInWithGoogle } from "@/app/actions";
 import { normalizeInviteCode, TEAM_STATUS_LABELS } from "@/lib/team";
+import { isDevLoginEnabled } from "@/lib/dev-login";
 import { joinViaInvite } from "@/app/equipo/actions";
 
 type InvitePageProps = {
@@ -125,10 +126,7 @@ export default async function InvitePage({
             googleEnabled={Boolean(
               process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
             )}
-            devEnabled={
-              process.env.NODE_ENV !== "production" &&
-              process.env.AUTH_DEV_LOGIN === "true"
-            }
+            devEnabled={isDevLoginEnabled()}
             next={`/invitar/${code}`}
           />
         ) : membership ? (

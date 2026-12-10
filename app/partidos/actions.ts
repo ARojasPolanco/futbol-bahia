@@ -432,6 +432,20 @@ export async function applyToMatch(
     return { error: "Solo el capitán o subcapitán pueden postular al equipo." };
   }
 
+  const [applicantTeam] = await db
+    .select({ status: teams.status })
+    .from(teams)
+    .where(eq(teams.id, membership.teamId))
+    .limit(1);
+
+  if (
+    !applicantTeam ||
+    applicantTeam.status === "suspended" ||
+    applicantTeam.status === "archived"
+  ) {
+    return { error: "El equipo no puede postularse en este momento." };
+  }
+
   const [match] = await db
     .select()
     .from(matches)

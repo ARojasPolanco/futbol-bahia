@@ -12,6 +12,7 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/futbol_bahia?schema=public
       AUTH_SECRET: ${AUTH_SECRET:-dev-only-secret-change-me}
       AUTH_TRUST_HOST: "true"
+      AUTH_DEV_LOGIN_LOCAL: "true"
     ports:
       - "3000:3000"
     depends_on:

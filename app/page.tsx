@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { auth } from "@/auth";
 import { isAdmin } from "@/lib/admin";
+import { isDevLoginEnabled } from "@/lib/dev-login";
 import { SignInButtons } from "@/components/sign-in-buttons";
 import {
   signInWithDev,
@@ -20,9 +21,7 @@ export default async function Home({
   const googleEnabled = Boolean(
     process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
   );
-  const devEnabled =
-    process.env.NODE_ENV !== "production" &&
-    process.env.AUTH_DEV_LOGIN === "true";
+  const devEnabled = isDevLoginEnabled();
 
   return (
     <main className="shell">
