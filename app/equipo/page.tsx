@@ -12,6 +12,8 @@ import {
 } from "@/db/schema";
 import { InvitePlayerForm } from "@/components/invite-player-form";
 import { RegistrationInvite } from "@/components/registration-invite";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import {
   createRegistrationInvite,
   invitePlayer,
@@ -65,21 +67,27 @@ export default async function TeamPage() {
 
   if (!membership) {
     return (
-      <main className="shell narrow">
-        <p className="eyebrow">Mi equipo</p>
-        <h1 className="title">Todavía no tenés equipo.</h1>
-        <p className="lead">
-          Creá tu equipo, elegí el formato y empezá a invitar jugadores.
-        </p>
-        <div className="actions">
-          <Link className="button primary" href="/equipo/crear">
-            Crear equipo
-          </Link>
-          <Link className="button secondary" href="/buscar">
-            Buscar jugadores
-          </Link>
-        </div>
-      </main>
+      <>
+        <SiteHeader />
+        <main className="shell narrow">
+          <section className="empty-state">
+            <p className="eyebrow">Mi equipo</p>
+            <h1 className="title">Todavía no tenés equipo.</h1>
+            <p className="lead">
+              Creá tu equipo, elegí el formato y empezá a invitar jugadores.
+            </p>
+            <div className="actions">
+              <Link className="button primary" href="/equipo/crear">
+                Crear equipo
+              </Link>
+              <Link className="button secondary" href="/buscar">
+                Buscar jugadores
+              </Link>
+            </div>
+          </section>
+        </main>
+        <SiteFooter />
+      </>
     );
   }
 
@@ -146,58 +154,45 @@ export default async function TeamPage() {
   const missing = Math.max(limits.min - roster.length, 0);
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/tabla">Tabla</Link>
-          <Link href="/partidos">Partidos</Link>
-          <Link href="/canchas">Canchas</Link>
-          <Link href="/buscar">Buscar</Link>
-          <Link href="/invitaciones">Invitaciones</Link>
-          <Link href="/cuenta">Mi cuenta</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Mi equipo</p>
-      <div className="team-header">
-        {team.logoUrl ? (
-          <img
-            className="team-logo"
-            src={team.logoUrl}
-            alt=""
-            width={88}
-            height={88}
-          />
-        ) : (
-          <div className="team-logo team-logo-fallback" aria-hidden="true">
-            {team.name.slice(0, 1).toUpperCase()}
-          </div>
-        )}
-        <div>
-          <h1 className="title">{team.name}</h1>
-          <p className="muted">
-            {formats.map((row) => row.format).join(" · ") || team.format} ·{" "}
-            {team.zone} · {TEAM_STATUS_LABELS[team.status] ?? team.status}
-          </p>
-          <div className="actions">
-            <Link
-              className="button secondary"
-              href={`/equipos/${team.slug}`}
-            >
-              Ver perfil público
-            </Link>
-            {isCaptain ? (
+    <>
+      <SiteHeader />
+      <main className="shell">
+        <section className="profile-hero">
+          {team.logoUrl ? (
+            <img
+              className="team-logo"
+              src={team.logoUrl}
+              alt=""
+              width={88}
+              height={88}
+            />
+          ) : (
+            <div className="team-logo team-logo-fallback" aria-hidden="true">
+              {team.name.slice(0, 1).toUpperCase()}
+            </div>
+          )}
+          <div className="profile-hero-info">
+            <p className="eyebrow">Mi equipo</p>
+            <h1>{team.name}</h1>
+            <p className="muted">
+              {formats.map((row) => row.format).join(" · ") || team.format} ·{" "}
+              {team.zone} · {TEAM_STATUS_LABELS[team.status] ?? team.status}
+            </p>
+            <div className="profile-actions">
               <Link
                 className="button secondary"
-                href="/equipo/editar"
+                href={`/equipos/${team.slug}`}
               >
-                Editar equipo
+                Ver perfil público
               </Link>
-            ) : null}
+              {isCaptain ? (
+                <Link className="button secondary" href="/equipo/editar">
+                  Editar equipo
+                </Link>
+              ) : null}
+            </div>
           </div>
-        </div>
-      </div>
+        </section>
 
       <section className="panel">
         <div className="section-head">
@@ -341,6 +336,8 @@ export default async function TeamPage() {
           </p>
         </section>
       )}
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

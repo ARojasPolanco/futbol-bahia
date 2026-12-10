@@ -14,6 +14,8 @@ import {
   venues,
 } from "@/db/schema";
 import { acceptInvitation, rejectInvitation } from "../equipo/actions";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import {
   acceptFreeAgentInvite,
   acceptMatchInvite,
@@ -133,22 +135,19 @@ export default async function InvitationsPage({
     );
 
   return (
-    <main className="shell narrow">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/partidos">Partidos</Link>
-          <Link href="/equipo">Mi equipo</Link>
-          <Link href="/buscar">Buscar</Link>
-          <Link href="/cuenta">Mi cuenta</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Invitaciones</p>
-      <h1 className="title">Invitaciones pendientes.</h1>
-      <p className="lead">
-        Cuando un capitán te invita, la aceptación te suma al plantel.
-      </p>
+    <>
+      <SiteHeader />
+      <main className="shell narrow">
+        <section className="page-head">
+          <div>
+            <p className="eyebrow">Invitaciones</p>
+            <h1 className="title">Pendientes.</h1>
+            <p className="lead">
+              Cuando un capitán te invita, la aceptación te suma al plantel o
+              al partido.
+            </p>
+          </div>
+        </section>
 
       {error ? (
         <p className="notice">
@@ -272,6 +271,8 @@ export default async function InvitationsPage({
           ))}
         </section>
       ) : null}
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
-import Link from "next/link";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { db } from "@/db";
 import { venues } from "@/db/schema";
 
@@ -13,76 +14,86 @@ export default async function VenuesPage() {
     .orderBy(desc(venues.createdAt));
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/partidos">Partidos</Link>
-          <Link href="/equipo">Mi equipo</Link>
-          <Link href="/cuenta">Mi cuenta</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Canchas</p>
-      <h1 className="title">Dónde jugar.</h1>
-      <p className="lead">
-        Perfiles cargados a mano. Cada equipo reserva su turno directamente
-        con el complejo.
-      </p>
-
-      {venueList.length === 0 ? (
-        <section className="panel">
-          <p className="muted">Todavía no hay canchas cargadas.</p>
+    <>
+      <SiteHeader />
+      <main className="shell">
+        <section className="page-head">
+          <div>
+            <p className="eyebrow">Canchas</p>
+            <h1 className="title">Dónde jugar.</h1>
+            <p className="lead">
+              Complejos de Bahía Blanca. Cada equipo reserva su turno
+              directamente con la cancha.
+            </p>
+          </div>
+          <div className="page-head-meta">
+            <span className="season-pill">
+              {venueList.length} complejos cargados
+            </span>
+          </div>
         </section>
-      ) : (
-        <section className="player-list">
-          {venueList.map((venue) => (
-            <article key={venue.id} className="panel">
-              <div className="section-head">
-                <div>
-                  <h2>{venue.name}</h2>
-                  <p className="muted">
-                    {venue.address} · {venue.zone}
-                  </p>
-                </div>
-                <span className="role-pill">
-                  {venue.formats.join(", ") || "Sin formato"}
-                </span>
-              </div>
 
-              <dl className="details">
-                <div>
-                  <dt>Teléfono</dt>
-                  <dd>{venue.phone ?? "Sin completar"}</dd>
+        {venueList.length === 0 ? (
+          <section className="panel empty-state">
+            <p className="eyebrow">Sin canchas</p>
+            <h2>Todavía no hay complejos cargados.</h2>
+            <p className="muted">
+              Cuando administración cargue una cancha, va a aparecer acá.
+            </p>
+          </section>
+        ) : (
+          <section className="venue-grid">
+            {venueList.map((venue) => (
+              <article key={venue.id} className="venue-card">
+                <div className="venue-card-head">
+                  <div>
+                    <h2>{venue.name}</h2>
+                    <p className="muted">
+                      {venue.address} · {venue.zone}
+                    </p>
+                  </div>
+                  <span className="role-pill">
+                    {venue.formats.join(" · ") || "Sin formato"}
+                  </span>
                 </div>
-                <div>
-                  <dt>Precio de referencia</dt>
-                  <dd>
-                    {venue.referencePrice
-                      ? `$${venue.referencePrice.toLocaleString("es-AR")}`
-                      : "Sin completar"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Cómo reservar</dt>
-                  <dd>{venue.bookingInstructions ?? "Sin completar"}</dd>
-                </div>
-              </dl>
 
-              {venue.mapsUrl ? (
-                <a
-                  className="button secondary"
-                  href={venue.mapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Ver en Maps
-                </a>
-              ) : null}
-            </article>
-          ))}
-        </section>
-      )}
-    </main>
+                <div className="venue-details">
+                  <div>
+                    <span>Teléfono</span>
+                    <strong>{venue.phone ?? "Sin completar"}</strong>
+                  </div>
+                  <div>
+                    <span>Precio de referencia</span>
+                    <strong>
+                      {venue.referencePrice
+                        ? `$${venue.referencePrice.toLocaleString("es-AR")}`
+                        : "Sin completar"}
+                    </strong>
+                  </div>
+                  <div className="venue-detail-wide">
+                    <span>Cómo reservar</span>
+                    <strong>
+                      {venue.bookingInstructions ?? "Sin completar"}
+                    </strong>
+                  </div>
+                </div>
+
+                {venue.mapsUrl ? (
+                  <a
+                    className="button secondary"
+                    href={venue.mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Ver en Maps
+                  </a>
+                ) : null}
+              </article>
+            ))}
+          </section>
+        )}
+      </main>
+      <SiteFooter />
+    </>
   );
 }

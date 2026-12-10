@@ -10,6 +10,8 @@ import {
 } from "@/db/schema";
 import { FormatPositions } from "@/components/format-positions";
 import { PodiumBadge } from "@/components/podium-badge";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import {
   getTeamAwards,
   getTeamFormatPositions,
@@ -80,28 +82,30 @@ export default async function TeamPublicPage({
   ]);
 
   return (
-    <main className="shell narrow">
-      <Link className="back-link" href="/buscar">
-        Volver a buscar
-      </Link>
+    <>
+      <SiteHeader />
+      <main className="shell narrow">
+        <Link className="back-link" href="/buscar">
+          Volver a buscar
+        </Link>
 
-      <section className="panel profile-panel">
-        <div className="profile-head">
+        <section className="profile-hero">
           {team.logoUrl ? (
             <img
-              className="avatar"
+              className="team-logo"
               src={team.logoUrl}
               alt=""
-              width={80}
-              height={80}
+              width={88}
+              height={88}
             />
           ) : (
-            <div className="avatar avatar-fallback" aria-hidden="true">
+            <div className="team-logo team-logo-fallback" aria-hidden="true">
               {team.name.slice(0, 1).toUpperCase()}
             </div>
           )}
-          <div>
-            <h1 className="profile-title">{team.name}</h1>
+          <div className="profile-hero-info">
+            <p className="eyebrow">Equipo</p>
+            <h1>{team.name}</h1>
             <p className="muted">
               {formats.map((row) => row.format).join(" · ") || team.format} ·{" "}
               {team.zone}
@@ -110,34 +114,33 @@ export default async function TeamPublicPage({
               {TEAM_STATUS_LABELS[team.status] ?? team.status} ·{" "}
               {roster.length} de {limits.max} jugadores
             </p>
+            <div className="profile-actions">
+              {captain ? (
+                <Link
+                  className="button tiny secondary"
+                  href={`/jugadores/${captain.user.username}`}
+                >
+                  Capitán: @{captain.user.username}
+                </Link>
+              ) : null}
+              <Link
+                className="button tiny secondary"
+                href={`/reportes/crear?equipo=${team.slug}`}
+              >
+                Reportar equipo
+              </Link>
+            </div>
           </div>
-        </div>
+        </section>
 
-        {captain ? (
-          <p className="muted">
-            Capitán:{" "}
-            <Link href={`/jugadores/${captain.user.username}`}>
-              @{captain.user.username}#{captain.user.hashtag ?? "FUTB"}
-            </Link>
-          </p>
-        ) : null}
-
-        <p>
-          <Link
-            className="button tiny"
-            href={`/reportes/crear?equipo=${team.slug}`}
-          >
-            Reportar equipo
-          </Link>
-        </p>
-
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">Temporada activa</p>
-            <h2>Posiciones por formato</h2>
+        <section className="panel">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">Temporada activa</p>
+              <h2>Posiciones por formato</h2>
+            </div>
+            <Link href="/tabla">Ver tabla</Link>
           </div>
-          <Link href="/tabla">Ver tabla</Link>
-        </div>
 
         <FormatPositions positions={formatPositions} />
 
@@ -210,6 +213,8 @@ export default async function TeamPublicPage({
           ))}
         </div>
       </section>
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
