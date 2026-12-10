@@ -1,12 +1,13 @@
 import { and, asc, eq, gt } from "drizzle-orm";
 import Link from "next/link";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { db } from "@/db";
 import { matches, teams, venues } from "@/db/schema";
 import {
   formatMatchDate,
   formatMatchPrice,
   MATCH_LEVEL_LABELS,
-  MATCH_STATUS_LABELS,
 } from "@/lib/match";
 
 export const dynamic = "force-dynamic";
@@ -30,63 +31,82 @@ export default async function MatchesPage() {
     .orderBy(asc(matches.scheduledAt));
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <span className="brand">Fútbol Bahía</span>
-        <nav className="topbar-nav">
-          <Link href="/tabla">Tabla</Link>
-          <Link href="/canchas">Canchas</Link>
-          <Link href="/equipo">Mi equipo</Link>
-          <Link href="/cuenta">Mi cuenta</Link>
-        </nav>
-      </header>
-
-      <p className="eyebrow">Partidos</p>
-      <div className="section-head">
-        <div>
-          <h1 className="title">Buscando rival.</h1>
-          <p className="lead">
-            Partidos publicados por equipos. Postulate con tu equipo.
-          </p>
-        </div>
-        <Link className="button primary" href="/partidos/crear">
-          Crear partido
-        </Link>
-      </div>
-
-      {openMatches.length === 0 ? (
-        <section className="panel">
-          <p className="muted">No hay partidos publicados.</p>
-        </section>
-      ) : (
-        <section className="player-list">
-          {openMatches.map(({ match, team, venue }) => (
-            <Link
-              key={match.id}
-              href={`/partidos/${match.id}`}
-              className="player-card"
-            >
-              <div className="avatar avatar-fallback" aria-hidden="true">
-                {team.name.slice(0, 1).toUpperCase()}
-              </div>
-              <div>
-                <strong>{team.name}</strong>
-                <span>
-                  {match.format} · {formatMatchDate(match.scheduledAt)} ·{" "}
-                  {venue.name}
-                </span>
-                <span>
-                  {MATCH_LEVEL_LABELS[match.level] ?? match.level} ·{" "}
-                  {formatMatchPrice(match.pricePerTeam)} por equipo
-                </span>
-              </div>
-              <span className="role-pill">
-                {MATCH_STATUS_LABELS[match.status] ?? match.status}
-              </span>
+    <>
+      <SiteHeader />
+      <main className="shell">
+        <section className="page-head">
+          <div>
+            <p className="eyebrow">Partidos</p>
+            <h1 className="title">Buscando rival.</h1>
+            <p className="lead">
+              Partidos publicados por equipos de la liga. Postulate con tu
+              equipo o invitá a un rival directo.
+            </p>
+          </div>
+          <div className="page-head-meta">
+            <Link className="button primary" href="/partidos/crear">
+              Crear partido
             </Link>
-          ))}
+          </div>
         </section>
-      )}
-    </main>
+
+        {openMatches.length === 0 ? (
+          <section className="panel empty-state">
+            <p className="eyebrow">Sin partidos abiertos</p>
+            <h2>No hay partidos publicados.</h2>
+            <p className="muted">
+              Publicá el primero y dejá que los equipos se postulen.
+            </p>
+            <Link className="button primary" href="/partidos/crear">
+              Crear partido
+            </Link>
+          </section>
+        ) : (
+          <section className="match-list">
+            {openMatches.map(({ match, team, venue }) => {
+              const day = match.scheduledAt.toLocaleDateString("es-AR", {
+                day: "2-digit",
+              });
+              const month = match.scheduledAt
+                .toLocaleDateString("es-AR", { month: "short" })
+                .replace(".", "");
+
+              return (
+                <Link
+                  key={match.id}
+                  href={`/partidos/${match.id}`}
+                  className="match-card"
+                >
+                  <div className="match-date">
+                    <strong>{day}</strong>
+                    <span>{month}</span>
+                  </div>
+                  <div className="match-body">
+                    <div className="match-top">
+                      <strong>{team.name}</strong>
+                      <span className="role-pill">{match.format}</span>
+                    </div>
+                    <span>
+                      {formatMatchDate(match.scheduledAt)} · {venue.name}
+                    </span>
+                    <span>
+                      {MATCH_LEVEL_LABELS[match.level] ?? match.level} ·{" "}
+                      {formatMatchPrice(match.pricePerTeam)} por equipo
+                    </span>
+                  </div>
+                  <div className="match-side">
+                    <span className="status-pill">Buscando rival</span>
+                    <span className="match-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </section>
+        )}
+      </main>
+      <SiteFooter />
+    </>
   );
 }

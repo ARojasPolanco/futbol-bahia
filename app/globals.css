@@ -768,6 +768,16 @@ tbody tr:hover {
   font-size: 0.85rem;
 }
 
+.podium-row a {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.podium-row a:hover {
+  color: var(--accent-strong);
+}
+
 .format-position-list {
   display: grid;
   gap: 10px;
@@ -1421,6 +1431,96 @@ tbody tr:hover {
   color: var(--accent-strong);
 }
 
+.table-secondary {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.table-secondary:hover {
+  color: var(--accent-strong);
+}
+
+.match-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.match-card {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.match-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
+}
+
+.match-date {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: var(--surface-deep);
+  border-radius: 12px;
+}
+
+.match-date strong {
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.match-date span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.match-body {
+  display: grid;
+  gap: 4px;
+}
+
+.match-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.match-top strong {
+  font-size: 1.05rem;
+}
+
+.match-body > span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.match-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.match-arrow {
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+
 .col-points {
   font-size: 1.05rem;
 }
@@ -1547,6 +1647,15 @@ tbody tr:hover {
   .standings-table th,
   .standings-table td {
     padding: 12px 6px;
+  }
+
+  .match-card {
+    grid-template-columns: 56px 1fr;
+  }
+
+  .match-side {
+    grid-column: 1 / -1;
+    justify-content: space-between;
   }
 
   .site-footer {
