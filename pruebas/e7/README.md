@@ -182,17 +182,34 @@ Capturas:
 - `16b-crear-partido-mobile.png`
 - `17-perfil-form-desktop.png`
 
+## Panel de administración
+
+- Layout compartido con `SiteHeader` variante admin y `SiteFooter`.
+- Menú con Panel, Usuarios, Equipos, Reportes, Sanciones, Disputas, Resultados, Canchas, Temporada, Analítica, Auditoría y Ver sitio.
+- Dashboard con métricas operativas y accesos.
+- Usuarios, equipos, reportes, sanciones, disputas, resultados, canchas, temporada, analítica y auditoría con el mismo encabezado y tarjetas.
+- Menú mobile con todos los accesos.
+
+Capturas:
+
+- `18-admin-panel-desktop.png`
+- `19-admin-usuarios-desktop.png`
+- `20-admin-equipos-desktop.png`
+- `21-admin-reportes-desktop.png`
+- `22-admin-sanciones-desktop.png`
+- `23-admin-disputas-desktop.png`
+- `24-admin-resultados-desktop.png`
+
 ## Verificación
 
 - **33 archivos de test**
 - **95 tests pasando**
 - Typecheck y build OK.
-- Home, tabla, goleadores, podios, partidos, canchas, buscar, equipo, jugador, cuenta, invitaciones, detalle de partido y formularios.
+- Home, tabla, goleadores, podios, partidos, canchas, buscar, equipo, jugador, cuenta, invitaciones, detalle de partido, formularios y panel de administración.
 - Verificadas con Chrome headless en 1440 px y 500 px.
 
 ## Pendientes del rediseño
 
-- Panel de administración completo.
 - Páginas de onboarding, invitación por link y errores.
 - Estados vacíos y mensajes de error en todas las pantallas.
 - Revisión de accesibilidad y contraste final.
