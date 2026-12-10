@@ -202,10 +202,25 @@ Capturas:
 - `23-admin-disputas-desktop.png`
 - `24-admin-resultados-desktop.png`
 
+## Estadísticas en gráficos
+
+- Perfil de jugador: goles por partido, resultados del equipo y goles acumulados.
+- Perfil de equipo: puntos por partido, resultados, puntos acumulados y goles a favor/en contra.
+- Componentes propios sin dependencias: barras, barra dividida, línea y comparación.
+- Accesibles con `role="img"` y resumen textual.
+- Grilla de dos columnas en desktop y una en mobile.
+
+Capturas:
+
+- `25-jugador-estadisticas-desktop.png`
+- `25b-jugador-estadisticas-mobile.png`
+- `26-equipo-estadisticas-desktop.png`
+- `26b-equipo-estadisticas-mobile.png`
+
 ## Verificación
 
-- **33 archivos de test**
-- **95 tests pasando**
+- **34 archivos de test**
+- **100 tests pasando**
 - Typecheck y build OK.
 - Home, tabla, goleadores, podios, partidos, canchas, buscar, equipo, jugador, cuenta, invitaciones, detalle de partido, formularios y panel de administración.
 - Verificadas con Chrome headless en 1440 px y 500 px.
